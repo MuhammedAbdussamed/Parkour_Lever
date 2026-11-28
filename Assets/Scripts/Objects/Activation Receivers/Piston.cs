@@ -61,8 +61,8 @@ public class Piston : BaseActivationReceivers
 
         Vector3 currentScale = channel.localScale;
 
-        currentScale.x = Mathf.MoveTowards(
-            currentScale.x,
+        currentScale.z = Mathf.MoveTowards(
+            currentScale.z,
             targetScale,
             slideSpeed * Time.fixedDeltaTime
             );

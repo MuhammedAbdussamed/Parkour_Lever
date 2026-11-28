@@ -10,8 +10,12 @@ public class InputManager : MonoBehaviour
     [SerializeField] private float enableInputDelay;
     public float MouseSensitivity => mouseSensitivity;
 
+    [Header("Script References")]
+    [SerializeField] private PlayerController playerController;
+
     // Action Maps
     private InputActionMap movementMap;
+    private InputActionMap interactionMap;
 
     // Actions
     private InputAction move;
@@ -32,11 +36,13 @@ public class InputManager : MonoBehaviour
     void OnEnable()
     {
         AssignInputToEvents(true);
+        playerController.OnAnchored += SetLockInput;
     }
 
     void OnDisable()
     {
         AssignInputToEvents(false);
+        playerController.OnAnchored -= SetLockInput;
     }
 
     void Awake()
@@ -113,6 +119,21 @@ public class InputManager : MonoBehaviour
         OnTurnObjectEvent?.Invoke(false);
     }
 
+    /*---*/
+
+    private void SetLockInput(bool isAnchored)
+    {
+        if (isAnchored)
+        {
+            movementMap.Disable();
+
+        }
+        else
+        {
+
+        }
+    }
+
     /*------------ Jump --------------*/
 
     private void OnJumpInput(InputAction.CallbackContext context)
@@ -128,9 +149,11 @@ public class InputManager : MonoBehaviour
         move = movementMap.FindAction("Move");
         turn = movementMap.FindAction("Turn");
         jump = movementMap.FindAction("Jump");
-        interact = movementMap.FindAction("Interaction");
         run = movementMap.FindAction("Run");
-        turnObject = movementMap.FindAction("TurnObject");
+
+        interactionMap = inputs.FindActionMap("Interaction");
+        interact = interactionMap.FindAction("Interaction");
+        turnObject = interactionMap.FindAction("TurnObject");
     }
 
     /*---*/
@@ -174,6 +197,8 @@ public class InputManager : MonoBehaviour
             turnObject.performed -= TurnObject;
             turnObject.canceled -= StopTurnObject;
         }
+
+        
     }
 
     /*---*/

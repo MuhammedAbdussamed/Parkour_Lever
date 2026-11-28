@@ -4,10 +4,14 @@ using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
-    [Header("References")]
+    [Header("Script References")]
     [SerializeField] private InputManager inputManager;
+    private Interact interactScript;
     private PlayerStats playerStats;
     private GroundChecker groundChecker;
+
+    // Events
+    public event Action<bool> OnAnchored;
 
     // Components
     private Rigidbody rb;
@@ -24,6 +28,8 @@ public class PlayerController : MonoBehaviour
         inputManager.OnTurnEvent += ReadMouseTurnValue;
         inputManager.OnRunEvent += ShiftPressedControl;
         inputManager.OnJumpEvent += Jump;
+
+        interactScript.OnInteractAnchored += SetAnchoring;
     }
 
     void OnDisable()
@@ -32,12 +38,15 @@ public class PlayerController : MonoBehaviour
         inputManager.OnTurnEvent -= ReadMouseTurnValue;
         inputManager.OnRunEvent -= ShiftPressedControl;
         inputManager.OnJumpEvent -= Jump;
+
+        interactScript.OnInteractAnchored -= SetAnchoring;
     }
 
     void Awake()
     {
         groundChecker = GetComponent<GroundChecker>();
         playerStats = GetComponent<PlayerStats>();
+        interactScript = GetComponent<Interact>();
 
         rb = GetComponent<Rigidbody>();
 
@@ -167,6 +176,13 @@ public class PlayerController : MonoBehaviour
     private void DecreaseStamina()
     {
         playerStats.currentStamina -= Time.deltaTime * playerStats.staminaIncreasingValue;
+    }
+
+    /*--------------- Interact ---------------*/
+
+    private void SetAnchoring()
+    {
+        OnAnchored?.Invoke(playerStats.isAnchored);
     }
 
     #endregion

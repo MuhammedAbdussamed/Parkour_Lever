@@ -12,8 +12,12 @@ public class Interact : MonoBehaviour
     [SerializeField] private float objectTurnSpeed;
     private float objectTurnAngle;
 
+    // Script References
+    private PlayerStats playerStats;
+
     // Events
     public event Action<bool> InteractTextEvent;
+    public event Action OnInteractAnchored;
 
     // Variables
     private Collider interactingObject;
@@ -34,6 +38,7 @@ public class Interact : MonoBehaviour
 
     void Awake()
     {
+        playerStats = GetComponent<PlayerStats>();
         objectTurnAngle = 35f;
     }
 
@@ -47,8 +52,7 @@ public class Interact : MonoBehaviour
 
     private void DetectObjectType()
     {
-        if (interactingObject == null)
-        { return; }
+        CheckObjTag();
 
         if (interactingObject.TryGetComponent<BaseActivationSource>(out var activetableScript))
         {
@@ -98,7 +102,38 @@ public class Interact : MonoBehaviour
 
     private void CheckObjTurning(bool isTurning)
     {
-        isObjTurning = isTurning;
+        
+        
+    }
+
+    /*------------------------------------------*/
+
+    private void CheckObjTag()              // Obje Anchor tagine sahipse karakterin inputunu kapatması için sinyal yolla
+    {
+        if (interactingObject != null)
+        {
+            if (interactingObject.CompareTag("Anchored"))
+            {
+                OnAnchoredFunctions();
+            }
+            else
+            {
+                playerStats.isAnchored = false;
+            }
+        }
+        else
+        {
+            playerStats.isAnchored = false;
+            return;
+        }
+    }
+
+    /*------------------------------------------*/
+
+    private void OnAnchoredFunctions()
+    {
+        playerStats.isAnchored = !playerStats.isAnchored;
+        OnInteractAnchored?.Invoke();
     }
 
     /*------------------------------------------*/
@@ -127,6 +162,7 @@ public class Interact : MonoBehaviour
             {
                 wasInteracting = false;
                 InteractTextEvent?.Invoke(false);
+                playerStats.isAnchored = false;
                 return null;                            // Çarpmadı ve etkileşimdeydi
             }
             return null;                                // Çarpmadı ve etkileşimde değildi. ( Default durum )

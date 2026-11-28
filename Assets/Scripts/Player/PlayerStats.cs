@@ -7,6 +7,7 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] internal float characterSpeed;
     [SerializeField] internal float jumpPower;
     [SerializeField] internal float maxSpeed;
+    [SerializeField] internal bool isAnchored;  // Sabitlenmiş mi ?
 
     [Header("Stamina")]
     [SerializeField] internal float currentStamina;
