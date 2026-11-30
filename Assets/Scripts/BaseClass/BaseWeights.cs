@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
 
-public class BaseWeights : MonoBehaviour, BaseInteractable
+public class BaseWeights : BaseInteractable
 {
     // Variables
     public bool isHolding;                          // Objenin "tutuluyor mu ?" sorusunu cevaplar

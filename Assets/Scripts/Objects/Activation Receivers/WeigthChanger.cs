@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
 
-public class WeigthChanger : BaseActivationReceivers, BaseInteractable
+public class WeigthChanger : BaseActivationReceivers
 {
     [Header("Mass Value Screen text")]
     [SerializeField] private TextMeshPro massText;

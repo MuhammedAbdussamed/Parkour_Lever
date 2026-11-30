@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class LaserMachine : MonoBehaviour, BaseInteractable
+public class LaserMachine : BaseInteractable
 {
     [Header("Laser Machine Parts")]
     [SerializeField] private GameObject laserHead;
@@ -19,12 +19,7 @@ public class LaserMachine : MonoBehaviour, BaseInteractable
         xBorders[1] = -180;
     }
 
-    void Update()
-    {
-        
-    }
-
-    private void InteractFunction()
+    public override void InteractFunction()
     {
         // Oyuncunun etkileşimi durumunda bütün eylemler buraya
         TurnHead();
@@ -33,7 +28,5 @@ public class LaserMachine : MonoBehaviour, BaseInteractable
     private void TurnHead()
     {
         Vector3 currentRotation = transform.rotation.eulerAngles;
-
-        
     }
 }

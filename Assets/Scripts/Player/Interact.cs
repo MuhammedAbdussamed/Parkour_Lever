@@ -22,14 +22,15 @@ public class Interact : MonoBehaviour
     // Variables
     private Collider interactingObject;
     private bool wasInteracting;
-    private bool isObjTurning;
+    private bool isObjTurnable;
+    private bool isRPressed;
 
     void OnEnable()
     {
         InputManager.OnInteractionEvent += DetectObjectType;
         InputManager.OnTurnObjectEvent += CheckObjTurning;
     }
-
+    
     void OnDisable()
     {
         InputManager.OnInteractionEvent -= DetectObjectType;
@@ -45,7 +46,7 @@ public class Interact : MonoBehaviour
     void Update()
     {
         interactingObject = SendRaycastToMouse();
-        TurnObject();
+        TurnObject(isRPressed);
     }
 
     #region ----- Functions -----
@@ -57,11 +58,13 @@ public class Interact : MonoBehaviour
         if (interactingObject.TryGetComponent<BaseActivationSource>(out var activetableScript))
         {
             InteractActivetableObjects(activetableScript);
+            isObjTurnable = activetableScript.isTurnable;
         }
 
-        else if (interactingObject.TryGetComponent<BaseInteractable>(out BaseInteractable script))
+        else if (interactingObject.TryGetComponent<BaseInteractable>(out BaseInteractable interactableScript))
         {
-            script.InteractFunction();
+            interactableScript.InteractFunction();
+            isObjTurnable = interactableScript.isTurnable;
         }
     }
 
@@ -70,21 +73,17 @@ public class Interact : MonoBehaviour
     private void InteractActivetableObjects(BaseActivationSource objectScript)
     {
         if (objectScript.IsActive)
-        {
-            objectScript.TurnOff();
-        }
+        { objectScript.TurnOff(); }
 
         else
-        {
-            objectScript.TurnOn();
-        }
+        { objectScript.TurnOn(); }
     }
 
     /*------------------------------------------*/
 
-    private void TurnObject()
+    private void TurnObject(bool isRPressed)
     {
-        if (wasInteracting && isObjTurning)
+        if (wasInteracting && isObjTurnable && isRPressed)
         {
             Vector3 currentRotation = interactingObject.transform.eulerAngles;
 
@@ -100,10 +99,10 @@ public class Interact : MonoBehaviour
 
     /*------------------------------------------*/
 
-    private void CheckObjTurning(bool isTurning)
+    private void CheckObjTurning(bool isRPressed)
     {
-        
-        
+        this.isRPressed = isRPressed;
+        Debug.Log(isRPressed);
     }
 
     /*------------------------------------------*/

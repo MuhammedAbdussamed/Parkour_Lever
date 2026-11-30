@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public interface BaseInteractable
+public class BaseInteractable : MonoBehaviour
 {
-    void InteractFunction() { }
+    [SerializeField] public bool isTurnable;
+    public virtual void InteractFunction() { }
 }

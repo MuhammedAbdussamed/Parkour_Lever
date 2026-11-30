@@ -130,7 +130,7 @@ public class InputManager : MonoBehaviour
         }
         else
         {
-
+            movementMap.Enable();
         }
     }
 
@@ -197,8 +197,6 @@ public class InputManager : MonoBehaviour
             turnObject.performed -= TurnObject;
             turnObject.canceled -= StopTurnObject;
         }
-
-        
     }
 
     /*---*/

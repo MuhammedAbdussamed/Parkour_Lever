@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public abstract class BaseActivationSource : MonoBehaviour
+public abstract class BaseActivationSource : BaseInteractable
 {
     public bool isActive;
 

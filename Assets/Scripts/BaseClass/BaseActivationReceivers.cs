@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BaseActivationReceivers : MonoBehaviour
+public class BaseActivationReceivers : BaseInteractable
 {
     [Header("Activation Sources ( Optinal )")]
     [SerializeField] protected List<BaseActivationSource> activationSources = new List<BaseActivationSource>();
