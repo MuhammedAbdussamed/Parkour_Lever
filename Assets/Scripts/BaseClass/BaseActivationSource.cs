@@ -29,6 +29,7 @@ public abstract class BaseActivationSource : BaseInteractable
     protected void PlayStateChangeSound() {}
 
     /*-----------------------------------*/
+
     protected void InvokePowerEvent()
     {
         OnPowerEvent?.Invoke();

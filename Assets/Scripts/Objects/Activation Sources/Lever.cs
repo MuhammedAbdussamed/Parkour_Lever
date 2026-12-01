@@ -9,11 +9,29 @@ public class Lever : BaseActivationSource
         leverAnim = GetComponent<Animator>();
     }
 
+    #region ----- Functions -----
+
+    public override void InteractFunction()
+    {
+        if (isActive)
+        {
+            TurnOff();
+        }
+        else
+        {
+            TurnOn();
+        }
+    }
+
+    /*------------------------------------------*/
+
     public override void TurnOn()
     {
         base.TurnOn();
         SetHandleAnimation(true);
     }
+
+    /*---*/
 
     public override void TurnOff()
     {
@@ -25,9 +43,13 @@ public class Lever : BaseActivationSource
         }
     }
 
+    /*------------------------------------------*/
+
     private void SetHandleAnimation(bool isOpened)
     {
         leverAnim.SetBool("isActive", isOpened);
     }
-    
+
+    #endregion
+
 }

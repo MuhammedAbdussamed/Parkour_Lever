@@ -37,29 +37,9 @@
                     "priority": 0
                 },
                 {
-                    "name": "Interaction",
-                    "type": "Button",
-                    "id": "5fc6f37c-211c-42fd-b296-84cd1766e4b0",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "Run",
                     "type": "Button",
                     "id": "8604a142-4ce8-4657-9048-7b8e1410c1fb",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "TurnObject",
-                    "type": "Button",
-                    "id": "fc35d6ae-a652-4c5b-b9e2-eed16e1aeba5",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -147,34 +127,12 @@
                 },
                 {
                     "name": "",
-                    "id": "dd6f4d20-542a-4e78-945c-0c8d75193f35",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Interaction",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "00f323cd-6925-4ab5-a5fa-cdf4e2c252d0",
                     "path": "<Keyboard>/leftShift",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Run",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "604f94ca-8244-44fe-a230-a7afaba62659",
-                    "path": "<Keyboard>/r",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "TurnObject",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

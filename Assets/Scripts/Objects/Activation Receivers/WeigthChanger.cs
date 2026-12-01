@@ -91,7 +91,7 @@ public class WeigthChanger : BaseActivationReceivers
 
     /*---------------------------*/
 
-    public void InteractFunction()
+    public override void InteractFunction()
     {
         if(itemRb == null) { return; }                  // Null check. İtemin rigidbodysi eksikse returnle
 

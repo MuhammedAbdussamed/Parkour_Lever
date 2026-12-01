@@ -76,7 +76,7 @@ public class BaseWeights : BaseInteractable
 
     /*-----------------------------------*/
 
-    public void InteractFunction()
+    public override void InteractFunction()
     {
         HoldItem();
     }

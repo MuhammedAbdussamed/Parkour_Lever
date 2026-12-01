@@ -23,6 +23,20 @@ public class Button : BaseActivationSource
 
     #region ----- Functions -----
 
+    public override void InteractFunction()
+    {
+        if (isActive)
+        {
+            TurnOff();
+        }
+        else
+        {
+            TurnOn();
+        }
+    }
+
+    /*----------------------------------*/
+
     private void DurationTurnOff()
     {
         if (!isActive)

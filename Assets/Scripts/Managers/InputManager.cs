@@ -128,7 +128,7 @@ public class InputManager : MonoBehaviour
             movementMap.Disable();
 
         }
-        else
+        else 
         {
             movementMap.Enable();
         }

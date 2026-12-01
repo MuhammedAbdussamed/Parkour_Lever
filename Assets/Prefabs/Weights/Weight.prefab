@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2441841363725523699}
   - component: {fileID: 8180420619126462677}
   - component: {fileID: 6073792988139963921}
+  - component: {fileID: 2061861460084475120}
   m_Layer: 9
   m_Name: Weight
   m_TagString: Weight
@@ -253,6 +254,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movable_Objects
   isHolding: 0
+--- !u!114 &2061861460084475120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1117691369192506894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9319e05028cae241ad1824b9accf2aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurnObject
+  isObjTurnable: 1
+  turnAxis: 0
+  objectTurnAngle: 90
+  objectTurnSpeed: 45
 --- !u!1 &7044361654727894995
 GameObject:
   m_ObjectHideFlags: 0

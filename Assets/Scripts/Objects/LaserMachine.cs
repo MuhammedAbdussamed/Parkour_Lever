@@ -2,10 +2,6 @@ using UnityEngine;
 
 public class LaserMachine : BaseInteractable
 {
-    [Header("Laser Machine Parts")]
-    [SerializeField] private GameObject laserHead;
-    [SerializeField] private GameObject laserBody;
-
     // Movement Variables
     private bool isInteracting;
     private Vector3 defaultPos;
