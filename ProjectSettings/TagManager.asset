@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Weight
   - Anchored
+  - KeypadCanvas
   layers:
   - Default
   - TransparentFX

@@ -37,6 +37,7 @@ public class InputManager : MonoBehaviour
     {
         AssignInputToEvents(true);
         playerController.OnAnchored += SetLockInput;
+        Keypad.OnOpenKeypadObj += SetCursorLock;
     }
 
     void OnDisable()
@@ -131,6 +132,20 @@ public class InputManager : MonoBehaviour
         else 
         {
             movementMap.Enable();
+        }
+    }
+
+    /*--------------------------------*/
+
+    private void SetCursorLock(bool isKeypadOpen)
+    {
+        if (isKeypadOpen)
+        {
+            Cursor.lockState = CursorLockMode.None;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
         }
     }
 

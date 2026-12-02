@@ -20,7 +20,6 @@ public class GroundChecker : MonoBehaviour
         if (Physics.Raycast(transform.position, -transform.up, out hit, raycastDistance, ~raycastIgnLayers))
         {
             onGround = true;
-            Debug.Log("Yerdeyim");
             Debug.DrawLine(
                 transform.position,
                 transform.position - transform.up * raycastDistance,

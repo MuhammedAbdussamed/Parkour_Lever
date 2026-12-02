@@ -23,13 +23,13 @@ public class Interact : MonoBehaviour
 
     void OnEnable()
     {
-        InputManager.OnInteractionEvent += DetectObjectType;
+        InputManager.OnInteractionEvent += TakeObjectScript;
         InputManager.OnTurnObjectEvent += TurnBool;
     }
 
     void OnDisable()
     {
-        InputManager.OnInteractionEvent -= DetectObjectType;
+        InputManager.OnInteractionEvent -= TakeObjectScript;
         InputManager.OnTurnObjectEvent -= TurnBool;
     }
 
@@ -50,7 +50,7 @@ public class Interact : MonoBehaviour
 
     #region ----- Functions -----
 
-    private void DetectObjectType()
+    private void TakeObjectScript()
     {
         CheckObjTag();
 

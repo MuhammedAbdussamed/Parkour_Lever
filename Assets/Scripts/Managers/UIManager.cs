@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.UI;
+using System;
 
 public class UIManager : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class UIManager : MonoBehaviour
     [Header("Canvases")]
     [SerializeField] private Canvas playerUI;
     [SerializeField] private Canvas dynamicUI;
+    [SerializeField] private Canvas keypadMenu;
 
     [Header("Images")]
     [SerializeField] private UnityEngine.UI.Image darkScreen;
@@ -22,14 +24,19 @@ public class UIManager : MonoBehaviour
     [Header("Bars")]
     [SerializeField] private UnityEngine.UI.Slider staminaBar;
 
+    // Events
+    public static event Action OnKeypadEvent;
+
     void OnEnable()
     {
         interact.InteractTextEvent += TurnOnInteractText;
+        Keypad.OnOpenKeypadObj += OpenKeyPadMenu;
     }
 
     void OnDisable()
     {
         interact.InteractTextEvent -= TurnOnInteractText;
+        Keypad.OnOpenKeypadObj -= OpenKeyPadMenu;
     }
 
     private void Start()
@@ -68,6 +75,12 @@ public class UIManager : MonoBehaviour
         darkScreen.color = color;
     }
 
+    /*-----------------------------------*/
+
+    private void OpenKeyPadMenu(bool isKeypadOpen)
+    {
+        keypadMenu.gameObject.SetActive(isKeypadOpen);
+    }
 
     #endregion
 
