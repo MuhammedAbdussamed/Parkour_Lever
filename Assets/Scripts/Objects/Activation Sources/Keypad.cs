@@ -4,17 +4,23 @@ using UnityEngine;
 
 public class Keypad : BaseActivationSource
 {
-    private GameObject keypadCanvas;
+    [SerializeField] public int password;
+    private int passwordLength;
     private bool isKeypadOpen;
 
-    // Events
-    public static event Action<bool> OnOpenKeypadObj;
+    // Audio Clips
+    private AudioClip correctPassword;
+    private AudioClip wrongPassword;
 
-    void Awake()
+    // Events
+    public static event Action<bool, Keypad> OnOpenKeypadObj;
+    public static event Action<int> OnSetInputLength;
+
+    protected override void Awake()
     {
-        keypadCanvas = GameObject.FindWithTag("KeypadCanvas");
-        keypadCanvas.gameObject.SetActive(false);
+        base.Awake();
         isKeypadOpen = false;
+        passwordLength = password.ToString().Length;
     }
 
     public override void InteractFunction()
@@ -24,7 +30,16 @@ public class Keypad : BaseActivationSource
 
     private void OpenKeypad()
     {
-        OnOpenKeypadObj?.Invoke(!isKeypadOpen);
+        OnOpenKeypadObj?.Invoke(!isKeypadOpen, this);
+        OnSetInputLength?.Invoke(passwordLength);
         isKeypadOpen = !isKeypadOpen;
     }
+
+    public override void TurnOn()
+    {
+        isActive = true;
+        InvokePowerEvent();
+    }
+
+    
 }

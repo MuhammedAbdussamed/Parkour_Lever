@@ -9,20 +9,28 @@ public abstract class BaseActivationSource : BaseInteractable
 
     public event Action OnPowerEvent;
 
-    public event Action OnAnimationEvent;
-
     #region ----- Functions -----
 
     public virtual void TurnOn()
     {
-        isActive = true;
-        OnPowerEvent?.Invoke();
-        OnAnimationEvent?.Invoke();
+        SetActivateState(true);
     }
 
     /*-----------------------------------*/
 
-    public virtual void TurnOff() {}
+    public virtual void TurnOff() 
+    {
+        SetActivateState(false);
+    }
+
+    /*-----------------------------------*/
+
+    protected void SetActivateState(bool isActive)
+    {
+        this.isActive = isActive;
+        OnPowerEvent?.Invoke();
+        keypadAnim.SetBool("isActive", isActive);
+    }
 
     /*-----------------------------------*/
 

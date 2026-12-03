@@ -25,12 +25,14 @@ public class Interact : MonoBehaviour
     {
         InputManager.OnInteractionEvent += TakeObjectScript;
         InputManager.OnTurnObjectEvent += TurnBool;
+        UIManager.OnKeypadCloseEvent += SetCharacterDefaultState;
     }
 
     void OnDisable()
     {
         InputManager.OnInteractionEvent -= TakeObjectScript;
         InputManager.OnTurnObjectEvent -= TurnBool;
+        UIManager.OnKeypadCloseEvent -= SetCharacterDefaultState;
     }
 
     void Awake()
@@ -49,6 +51,15 @@ public class Interact : MonoBehaviour
     }
 
     #region ----- Functions -----
+
+    private void SetCharacterDefaultState()
+    { 
+        interactingObject = null;
+        playerStats.isAnchored = false;
+        
+    }
+
+    /*-----------------------------------------*/
 
     private void TakeObjectScript()
     {

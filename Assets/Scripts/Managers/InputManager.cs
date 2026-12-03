@@ -37,13 +37,14 @@ public class InputManager : MonoBehaviour
     {
         AssignInputToEvents(true);
         playerController.OnAnchored += SetLockInput;
-        Keypad.OnOpenKeypadObj += SetCursorLock;
+        UIManager.OnKeypadCloseEvent += SetCharacterDefaultState;
     }
 
     void OnDisable()
     {
         AssignInputToEvents(false);
         playerController.OnAnchored -= SetLockInput;
+        UIManager.OnKeypadCloseEvent -= SetCharacterDefaultState;
     }
 
     void Awake()
@@ -135,18 +136,11 @@ public class InputManager : MonoBehaviour
         }
     }
 
-    /*--------------------------------*/
+    /*---*/
 
-    private void SetCursorLock(bool isKeypadOpen)
+    private void SetCharacterDefaultState()
     {
-        if (isKeypadOpen)
-        {
-            Cursor.lockState = CursorLockMode.None;
-        }
-        else
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-        }
+        movementMap.Enable();
     }
 
     /*------------ Jump --------------*/
