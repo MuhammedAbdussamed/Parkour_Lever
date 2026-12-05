@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -131,10 +132,7 @@ public class UIManager : MonoBehaviour
         {
             if (result == currentKeypad.password)
             {
-                currentKeypad.TurnOn();
-                SuccesfullAccessAnim();
-                OnKeypadCloseEvent?.Invoke();
-                SetMenus(true);
+                StartCoroutine(CloseKeypadRituel());
                 return;
             }
             else
@@ -148,6 +146,17 @@ public class UIManager : MonoBehaviour
         }
 
         ResetOnFail();
+    }
+
+    /*---------------------------------*/
+
+    IEnumerator CloseKeypadRituel()
+    {
+        currentKeypad.TurnOn();
+        SuccesfullAccessAnim();
+        yield return new WaitForSeconds(1f);
+        OnKeypadCloseEvent?.Invoke();
+        SetMenus(true);
     }
 
     /*---------------------------------*/
