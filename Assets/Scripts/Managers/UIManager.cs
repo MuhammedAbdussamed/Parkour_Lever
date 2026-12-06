@@ -45,14 +45,14 @@ public class UIManager : MonoBehaviour
     {
         interact.InteractTextEvent += TurnOnInteractText;
         Keypad.OnOpenKeypadObj += OpenKeyPadMenu;
-        Keypad.OnSetInputLength += SetInputLength;
+        Keypad.OnSetInput += SetInput;
     }
 
     void OnDisable()
     {
         interact.InteractTextEvent -= TurnOnInteractText;
         Keypad.OnOpenKeypadObj -= OpenKeyPadMenu;
-        Keypad.OnSetInputLength -= SetInputLength;
+        Keypad.OnSetInput -= SetInput;
     }
 
     private void Awake()
@@ -119,9 +119,18 @@ public class UIManager : MonoBehaviour
 
     /*---*/
 
-    private void SetInputLength(int passwordLength)
+    private void SetInput(int passwordLength, Keypad.InputType inputType)
     {
         inputField.characterLimit = passwordLength;
+
+        if (inputType == Keypad.InputType.Integer)
+        {
+            inputField.contentType = TMP_InputField.ContentType.IntegerNumber;
+        }
+        else if (inputType == Keypad.InputType.String)
+        {
+            inputField.contentType = TMP_InputField.ContentType.Standard;
+        }
     }
 
     /*---*/
@@ -203,6 +212,7 @@ public class UIManager : MonoBehaviour
     {
         uiSounds.PlayOneShot(wrongPassSound);
     }
+
 
     #endregion
 

@@ -4,7 +4,9 @@ using UnityEngine;
 
 public class Keypad : BaseActivationSource
 {
-    [SerializeField] public int password;
+    [Header("Keypad Settings")]
+    [SerializeField] private InputType inputType;
+    [SerializeField] public string password;
     private int passwordLength;
     private bool isKeypadOpen;
 
@@ -14,7 +16,7 @@ public class Keypad : BaseActivationSource
 
     // Events
     public static event Action<bool, Keypad> OnOpenKeypadObj;
-    public static event Action<int> OnSetInputLength;
+    public static event Action<int,InputType> OnSetInput;
 
     protected override void Awake()
     {
@@ -30,8 +32,8 @@ public class Keypad : BaseActivationSource
 
     private void OpenKeypad()
     {
+        OnSetInput?.Invoke(passwordLength, inputType);
         OnOpenKeypadObj?.Invoke(!isKeypadOpen, this);
-        OnSetInputLength?.Invoke(passwordLength);
         isKeypadOpen = !isKeypadOpen;
     }
 
@@ -39,6 +41,17 @@ public class Keypad : BaseActivationSource
     {
         isActive = true;
         InvokePowerEvent();
+    }
+
+    void SetPasswordType()
+    {
+        if()
+    }
+
+    public enum InputType
+    {
+        Integer,
+        String
     }
 
     

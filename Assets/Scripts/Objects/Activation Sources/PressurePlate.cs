@@ -8,10 +8,13 @@ using System.Collections.Generic;
 public class PressurePlate : BaseActivationSource
 {
     [Header("Mass Activate Value")]
-    [SerializeField] private int massActivateValue;
+    [SerializeField] private float massActivateValue;
     [SerializeField] private CompareSituation compareSit;
     private TextMeshPro massText;
     private string compareSign;
+
+    [Header("Puzzle Showers")]
+    [SerializeField] private PuzzleShower puzzleShowers;
 
     // Components
     private MeshRenderer meshRenderer;
@@ -21,8 +24,12 @@ public class PressurePlate : BaseActivationSource
     private List<GameObject> weights = new List<GameObject>();
     private float weightSum;
 
-    void Awake()
+    protected override void Awake()
     {
+        // Components
+        keypadAudio = GetComponent<AudioSource>();
+        keypadAnim = null;                                              // Pressure plate animasyon kullanmıyor, bu yüzden null olarak ayarla
+
         // Assigns
         meshRenderer = GetComponent<MeshRenderer>();
         massText = GetComponentsInChildren<TextMeshPro>(true)[0];       // Child objectlerde ki textmeshpro componentini içeren İLK objeyi al
@@ -31,8 +38,8 @@ public class PressurePlate : BaseActivationSource
         baseMaterial = meshRenderer.materials[1];
         baseMaterial.color = Color.red;
 
+        // Functions
         CompareMass();
-        PrintMassActValue();
     }
 
     void OnCollisionEnter(Collision col)
@@ -55,7 +62,27 @@ public class PressurePlate : BaseActivationSource
         }
     }
 
+    void Start()
+    {
+        SetPuzzleSettings();
+        PrintMassActValue();
+    }
+
     #region ----- Functions -----
+
+    private void SetPuzzleSettings()
+    {
+        if (puzzleShowers == null)
+        {
+            return;
+        }
+        else
+        {
+            massActivateValue = float.Parse(puzzleShowers.currentPuzzle.answer);
+        }
+    }
+
+    /*------------------------------*/
 
     private bool CompareMass()
     {
