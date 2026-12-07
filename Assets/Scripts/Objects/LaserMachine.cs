@@ -1,28 +1,43 @@
 using UnityEngine;
 
-public class LaserMachine : BaseInteractable
+public class LaserMachine : MonoBehaviour
 {
-    // Movement Variables
-    private bool isInteracting;
-    private Vector3 defaultPos;
-    private float[] xBorders = new float[2];        // Lazerin eğilebileceği maksimum sınırlar
-    private int index;
+    // Childs
+    private Transform laserExitPoint;
+
+    public bool isActive;
+    public bool isSelected;
+    
+    void OnEnable()
+    {
+        
+    }
+
+    void OnDisable()
+    {
+
+    }
 
     void Awake()
     {
-        defaultPos = transform.position;
-        xBorders[0] = 0;
-        xBorders[1] = -180;
+        laserExitPoint = transform.Find("LaserExitPoint");
     }
 
-    public override void InteractFunction()
+    void Update()
     {
-        // Oyuncunun etkileşimi durumunda bütün eylemler buraya
-        TurnHead();
+        if (isActive)
+        {
+            SendLaser();
+        }
     }
 
-    private void TurnHead()
+    private void SendLaser()
     {
-        Vector3 currentRotation = transform.rotation.eulerAngles;
+        Physics.Raycast(laserExitPoint.position, transform.forward, 100f);
+    }
+
+    private void SetLaser(bool isOpen)
+    {
+        isActive = isOpen;
     }
 }

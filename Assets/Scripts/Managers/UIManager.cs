@@ -119,42 +119,30 @@ public class UIManager : MonoBehaviour
 
     /*---*/
 
-    private void SetInput(int passwordLength, Keypad.InputType inputType)
+    private void SetInput(int passwordLength)
     {
         inputField.characterLimit = passwordLength;
-
-        if (inputType == Keypad.InputType.Integer)
-        {
-            inputField.contentType = TMP_InputField.ContentType.IntegerNumber;
-        }
-        else if (inputType == Keypad.InputType.String)
-        {
-            inputField.contentType = TMP_InputField.ContentType.Standard;
-        }
     }
 
     /*---*/
 
     public void CheckPassword()
     {
-        if (int.TryParse(inputField.text,out int result)) 
-        {
-            if (result == currentKeypad.password)
-            {
-                StartCoroutine(CloseKeypadRituel());
-                return;
-            }
-            else
-            {
-                PasswordFailedAnim();
-            }
-        }
-        else
-        {
-            Debug.Log("Lütfen geçerli bir sayı giriniz.");
-        }
+        string result = inputField.text.ToLower();
 
-        ResetOnFail();
+        if (result == null || result == string.Empty)       // Şifre boş ise returnle
+        { return; }
+
+        if (result == currentKeypad.password.ToLower())     // Şifre doğru ise
+        {
+            StartCoroutine(CloseKeypadRituel());            // Keypad menüsünü kapatır ve puzzle'ı açar
+            return;
+        }
+        else                                                // Şifre yanlış ise
+        {
+            PasswordFailedAnim();                           // Şifre yanlış animasyonunu oynatır
+            ResetOnFail();                                  // Input alanını resetler ve tekrar yazabilmeyi sağlar
+        }
     }
 
     /*---------------------------------*/

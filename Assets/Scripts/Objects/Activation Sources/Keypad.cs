@@ -5,10 +5,12 @@ using UnityEngine;
 public class Keypad : BaseActivationSource
 {
     [Header("Keypad Settings")]
-    [SerializeField] private InputType inputType;
     [SerializeField] public string password;
     private int passwordLength;
     private bool isKeypadOpen;
+
+    [Header("Puzzle Showers")]
+    [SerializeField] private PuzzleShower puzzleShowers;
 
     // Audio Clips
     private AudioClip correctPassword;
@@ -16,7 +18,7 @@ public class Keypad : BaseActivationSource
 
     // Events
     public static event Action<bool, Keypad> OnOpenKeypadObj;
-    public static event Action<int,InputType> OnSetInput;
+    public static event Action<int> OnSetInput;
 
     protected override void Awake()
     {
@@ -25,17 +27,30 @@ public class Keypad : BaseActivationSource
         passwordLength = password.ToString().Length;
     }
 
+    protected void Start()
+    {
+        PuzzleAnswerToPassword();
+    }
+
+    #region ----- Functions -----
+
+    /*-------------Interact Function------------*/
+
     public override void InteractFunction()
     {
         OpenKeypad();
     }
 
+    /*---*/
+
     private void OpenKeypad()
     {
-        OnSetInput?.Invoke(passwordLength, inputType);
+        OnSetInput?.Invoke(passwordLength);
         OnOpenKeypadObj?.Invoke(!isKeypadOpen, this);
         isKeypadOpen = !isKeypadOpen;
     }
+
+    /*----------------------------------*/
 
     public override void TurnOn()
     {
@@ -43,16 +58,12 @@ public class Keypad : BaseActivationSource
         InvokePowerEvent();
     }
 
-    void SetPasswordType()
+    /*----------------------------------*/
+
+    private void PuzzleAnswerToPassword()
     {
-        if()
+        password = puzzleShowers.currentPuzzle.answer;
     }
 
-    public enum InputType
-    {
-        Integer,
-        String
-    }
-
-    
+    #endregion
 }

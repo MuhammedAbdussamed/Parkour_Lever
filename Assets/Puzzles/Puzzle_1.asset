@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52dec767aadcb0142a815fb8451c26b5, type: 3}
   m_Name: Puzzle_1
   m_EditorClassIdentifier: Assembly-CSharp::Puzzle
-  image: {fileID: 6045306935880165761, guid: e41b6728f7cd0974586880ce095c5d44, type: 3}
-  answer: 145
+  image: {fileID: 21300000, guid: 59467a76939ce994299934dbb367eab6, type: 3}
+  answer: 14

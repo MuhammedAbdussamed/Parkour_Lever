@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Puzzle_2
   m_EditorClassIdentifier: Assembly-CSharp::Puzzle
   image: {fileID: 21300000, guid: 1182605a67e89c34996a4dff4126aa0c, type: 3}
-  answer: 145
+  answer: 30
