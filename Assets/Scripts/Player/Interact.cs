@@ -25,14 +25,14 @@ public class Interact : MonoBehaviour
     {
         InputManager.OnInteractionEvent += TakeObjectScript;
         InputManager.OnTurnObjectEvent += TurnBool;
-        UIManager.OnKeypadCloseEvent += SetCharacterDefaultState;
+        UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
     }
 
     void OnDisable()
     {
         InputManager.OnInteractionEvent -= TakeObjectScript;
         InputManager.OnTurnObjectEvent -= TurnBool;
-        UIManager.OnKeypadCloseEvent -= SetCharacterDefaultState;
+        UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
     }
 
     void Awake()

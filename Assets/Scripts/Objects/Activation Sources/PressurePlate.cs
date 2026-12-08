@@ -27,8 +27,8 @@ public class PressurePlate : BaseActivationSource
     protected override void Awake()
     {
         // Components
-        keypadAudio = GetComponent<AudioSource>();
-        keypadAnim = null;                                              // Pressure plate animasyon kullanmıyor, bu yüzden null olarak ayarla
+        objAudio = GetComponent<AudioSource>();
+        objAnimator = null;                                              // Pressure plate animasyon kullanmıyor, bu yüzden null olarak ayarla
 
         // Assigns
         meshRenderer = GetComponent<MeshRenderer>();

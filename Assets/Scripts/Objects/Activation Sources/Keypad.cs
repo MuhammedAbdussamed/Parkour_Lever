@@ -6,25 +6,25 @@ public class Keypad : BaseActivationSource
 {
     [Header("Keypad Settings")]
     [SerializeField] public string password;
-    private int passwordLength;
     private bool isKeypadOpen;
 
     [Header("Puzzle Showers")]
     [SerializeField] private PuzzleShower puzzleShowers;
 
-    // Audio Clips
-    private AudioClip correctPassword;
-    private AudioClip wrongPassword;
+    // Childs 
+    private GameObject activateLight;
 
     // Events
-    public static event Action<bool, Keypad> OnOpenKeypadObj;
+    public static event Action<bool, Keypad> OnOpenKeypad;
     public static event Action<int> OnSetInput;
 
     protected override void Awake()
     {
         base.Awake();
         isKeypadOpen = false;
-        passwordLength = password.ToString().Length;
+        activateLight = transform.Find("ActivateLight").gameObject;
+
+        SetActivateLight(false);
     }
 
     protected void Start()
@@ -45,8 +45,8 @@ public class Keypad : BaseActivationSource
 
     private void OpenKeypad()
     {
-        OnSetInput?.Invoke(passwordLength);
-        OnOpenKeypadObj?.Invoke(!isKeypadOpen, this);
+        OnOpenKeypad?.Invoke(!isKeypadOpen, this);
+        OnSetInput?.Invoke(password.Length);
         isKeypadOpen = !isKeypadOpen;
     }
 
@@ -56,6 +56,7 @@ public class Keypad : BaseActivationSource
     {
         isActive = true;
         InvokePowerEvent();
+        CloseForever();
     }
 
     /*----------------------------------*/
@@ -64,6 +65,37 @@ public class Keypad : BaseActivationSource
     {
         password = puzzleShowers.currentPuzzle.answer;
     }
+
+    /*---------------------------------*/
+
+    private void CloseForever()
+    {
+        if (isActive)
+        {
+            int layerInt = LayerMask.NameToLayer("Default");
+            gameObject.layer = layerInt;
+            SetActivateLight(true);
+        }
+    }
+
+    /*---*/
+
+    private void SetActivateLight(bool isKeypadOpen)
+    {
+        Material lightMaterial = activateLight.GetComponent<MeshRenderer>().material;
+
+        if (!isKeypadOpen)
+        {
+            lightMaterial.color = Color.red;
+        }
+        else
+        {
+            lightMaterial.color = Color.green;
+        }
+        
+    }
+
+    /*---------------------------------*/
 
     #endregion
 }

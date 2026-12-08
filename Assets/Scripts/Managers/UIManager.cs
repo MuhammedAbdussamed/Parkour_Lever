@@ -9,50 +9,30 @@ using static UnityEngine.Rendering.DebugUI;
 
 public class UIManager : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private Interact interact;
-    [SerializeField] private PlayerStats playerStats;
 
     [Header("Canvases")]
     [SerializeField] private Canvas playerUI;
     [SerializeField] private Canvas dynamicUI;
     [SerializeField] private Canvas keypadMenu;
-
-    [Header("Images")]
-    [SerializeField] private UnityEngine.UI.Image darkScreen;
-
-    [Header("Texts")]
-    [SerializeField] private TextMeshProUGUI interactText;
-    [SerializeField] private TMP_InputField inputField;
-
-    [Header("Bars")]
-    [SerializeField] private UnityEngine.UI.Slider staminaBar;
-
-    [Header("Audios")]
-    [SerializeField] private AudioClip correctPassSound;
-    [SerializeField] private AudioClip wrongPassSound;
+    [SerializeField] private Canvas laserMenu;
 
     // Components
-    private Keypad currentKeypad;
     private Animator uiAnim;
     private AudioSource uiSounds;
 
     // Events
-    public static event Action OnKeypadEvent;
-    public static event Action OnKeypadCloseEvent;
-
+    public static event Action<bool, Keypad> OnUIKeypadOpened;
+    
     void OnEnable()
     {
-        interact.InteractTextEvent += TurnOnInteractText;
-        Keypad.OnOpenKeypadObj += OpenKeyPadMenu;
-        Keypad.OnSetInput += SetInput;
+        Keypad.OnOpenKeypad += OpenKeypadMenu;
+        UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
     }
 
     void OnDisable()
     {
-        interact.InteractTextEvent -= TurnOnInteractText;
-        Keypad.OnOpenKeypadObj -= OpenKeyPadMenu;
-        Keypad.OnSetInput -= SetInput;
+        Keypad.OnOpenKeypad -= OpenKeypadMenu;
+        UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
     }
 
     private void Awake()
@@ -61,148 +41,46 @@ public class UIManager : MonoBehaviour
         uiSounds = GetComponent<AudioSource>();
     }
 
-    private void Start()
-    {
-        staminaBar.maxValue = 100f;
-        staminaBar.minValue = 0f;
-    }
-
-    private void Update()
-    {
-        SetStaminaBar();
-        OpenScreen();
-    }
-
     #region ----- Functions -----
 
-    /*-------------Interact-------------*/
-
-    private void TurnOnInteractText(bool isOn)
+    public void CloseLaserMenu()
     {
-        interactText.gameObject.SetActive(isOn);
+        laserMenu.gameObject.SetActive(false);
     }
 
-    /*----------------------------------*/
+    /*----------OnKeypadFunct-----------*/
 
-    private void SetStaminaBar()
+    private void OpenKeypadMenu(bool isOpen, Keypad keypad)
     {
-        staminaBar.value = playerStats.currentStamina;
-    }
+        SetPlayerUI(false);
+        OpenUIKeypad();
 
-    /*-------------Opening--------------*/
-
-    private void OpenScreen()
-    {
-        float transitionDuration = 20f;
-        Color color = darkScreen.color;
-        color.a = Mathf.Lerp(darkScreen.color.a, 0, 1f / transitionDuration);
-        darkScreen.color = color;
-    }
-
-    /*----------OnKeypadOpen-----------*/
-
-    private void OpenKeyPadMenu(bool isKeypadOpen, Keypad keypad)
-    {
-        SetMenus(!isKeypadOpen);
-
-        if (isKeypadOpen)
-        {
-            EventSystem.current.SetSelectedGameObject(inputField.gameObject);   // Seçili nesne yaparak input alanına yazı yazabilmeyi sağlar
-            inputField.ActivateInputField();                                    // Input alanını aktif hale getirir ve yazı yazabilmeyi sağlar
-            currentKeypad = keypad;
-        }
-        else
-        {
-            currentKeypad = null;
-        }
+        Debug.Log("UIManager event tetikleniyor");
+        OnUIKeypadOpened?.Invoke(isOpen, keypad);
     }
 
     /*---*/
 
-    private void SetInput(int passwordLength)
+    private void OpenUIKeypad()
     {
-        inputField.characterLimit = passwordLength;
+        keypadMenu.gameObject.SetActive(true);
     }
 
     /*---*/
 
-    public void CheckPassword()
+    private void CloseUIKeypad()
     {
-        string result = inputField.text.ToLower();
-
-        if (result == null || result == string.Empty)       // Şifre boş ise returnle
-        { return; }
-
-        if (result == currentKeypad.password.ToLower())     // Şifre doğru ise
-        {
-            StartCoroutine(CloseKeypadRituel());            // Keypad menüsünü kapatır ve puzzle'ı açar
-            return;
-        }
-        else                                                // Şifre yanlış ise
-        {
-            PasswordFailedAnim();                           // Şifre yanlış animasyonunu oynatır
-            ResetOnFail();                                  // Input alanını resetler ve tekrar yazabilmeyi sağlar
-        }
+        keypadMenu.gameObject.SetActive(false);
+        SetPlayerUI(true);
     }
 
-    /*---------------------------------*/
+    /*-----------PlayerUI-----------*/
 
-    IEnumerator CloseKeypadRituel()
+    private void SetPlayerUI(bool isOpen)            // true --> PlayerUI açık || false --> KeypadMenu açık
     {
-        currentKeypad.TurnOn();
-        SuccesfullAccessAnim();
-        yield return new WaitForSeconds(1f);
-        OnKeypadCloseEvent?.Invoke();
-        SetMenus(true);
+        playerUI.gameObject.SetActive(isOpen);
+        dynamicUI.gameObject.SetActive(isOpen);
     }
-
-    /*---------------------------------*/
-
-    private void SuccesfullAccessAnim()
-    {
-        uiAnim.SetTrigger("OnSuccess");
-    }
-
-    /*---------------------------------*/
-
-    private void ResetOnFail()
-    {
-        inputField.text = string.Empty;
-        inputField.ActivateInputField();
-    }
-
-    /*---------------------------------*/
-
-    private void PasswordFailedAnim()
-    {
-        uiAnim.SetTrigger("OnFail");
-    }
-
-    /*---------------------------------*/
-
-    private void SetMenus(bool isOn)            // true --> PlayerUI açık || false --> KeypadMenu açık
-    {
-        playerUI.gameObject.SetActive(isOn);
-        dynamicUI.gameObject.SetActive(isOn);
-        keypadMenu.gameObject.SetActive(!isOn);
-    }
-
-    /*---------------------------------*/
-
-    public void PlayCorrectPasswordSound()
-    {
-        uiSounds.PlayOneShot(correctPassSound);
-    }
-
-    /*---*/
-
-    public void PlayWrongPasswordSound()
-    {
-        uiSounds.PlayOneShot(wrongPassSound);
-    }
-
 
     #endregion
-
-
 }

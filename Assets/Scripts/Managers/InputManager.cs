@@ -37,14 +37,16 @@ public class InputManager : MonoBehaviour
     {
         AssignInputToEvents(true);
         playerController.OnAnchored += SetLockInput;
-        UIManager.OnKeypadCloseEvent += SetCharacterDefaultState;
+        UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
+        LaserPanel.OnLaserMenuOpen += OpenCursorLock;
     }
 
     void OnDisable()
     {
         AssignInputToEvents(false);
         playerController.OnAnchored -= SetLockInput;
-        UIManager.OnKeypadCloseEvent -= SetCharacterDefaultState;
+        UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
+        LaserPanel.OnLaserMenuOpen -= OpenCursorLock;
     }
 
     void Awake()
@@ -97,6 +99,22 @@ public class InputManager : MonoBehaviour
 
     /*---*/
 
+    private void OpenCursorLock(int num)
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    /*---*/
+
+    public void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    /*---*/
+
     private void StopTurning(InputAction.CallbackContext context)
     {
         OnTurnEvent?.Invoke(Vector2.zero);
@@ -128,7 +146,6 @@ public class InputManager : MonoBehaviour
         if (isAnchored)
         {
             movementMap.Disable();
-
         }
         else 
         {

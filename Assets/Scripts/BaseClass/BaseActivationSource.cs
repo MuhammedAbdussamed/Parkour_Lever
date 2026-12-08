@@ -29,7 +29,7 @@ public abstract class BaseActivationSource : BaseInteractable
     {
         this.isActive = isActive;
         OnPowerEvent?.Invoke();
-        keypadAnim.SetBool("isActive", isActive);
+        objAnimator.SetBool("isActive", isActive);
     }
 
     /*-----------------------------------*/

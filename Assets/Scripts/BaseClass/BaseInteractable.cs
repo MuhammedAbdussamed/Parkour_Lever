@@ -3,13 +3,13 @@ using UnityEngine;
 
 public class BaseInteractable : MonoBehaviour
 {
-    protected Animator keypadAnim;
-    protected AudioSource keypadAudio;
+    protected Animator objAnimator;
+    protected AudioSource objAudio;
 
     protected virtual void Awake()
     {
-        keypadAnim = GetComponent<Animator>();
-        keypadAudio = GetComponent<AudioSource>();
+        objAnimator = GetComponent<Animator>();
+        objAudio = GetComponent<AudioSource>();
     }
 
     public virtual void InteractFunction() { }
