@@ -6,6 +6,7 @@ public class UIAudios : MonoBehaviour
     [SerializeField] private AudioClip correctPassSound;
     [SerializeField] private AudioClip wrongPassSound;
 
+    // Components
     private AudioSource uiAudio;
 
     void Awake()
@@ -14,6 +15,8 @@ public class UIAudios : MonoBehaviour
     }
 
     #region ----- Functions -----
+
+    /*--------PlaySound Functions--------*/
 
     public void PlayCorrectPasswordSound()
     {

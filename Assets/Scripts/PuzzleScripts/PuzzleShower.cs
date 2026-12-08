@@ -13,7 +13,6 @@ public class PuzzleShower : MonoBehaviour
 
     // Puzzle Properties
     private Sprite puzzleImage;
-    private string puzzleAnswer;
 
     void Awake()
     {
@@ -24,17 +23,21 @@ public class PuzzleShower : MonoBehaviour
         SetPuzzleProperties();
     }
 
+    #region ----- Functions -----
+
     void ChoiceRandomPuzzle()
     {
         int randomIndex = Random.Range(0, puzzle.Length);
         currentPuzzle = puzzle[randomIndex];
     }
 
+    /*---*/
+
     void SetPuzzleProperties()
     {
         puzzleImage = currentPuzzle.image;
-        puzzleAnswer = currentPuzzle.answer;
-
         puzzleShowImage.sprite = puzzleImage;
     }
+
+    #endregion
 }

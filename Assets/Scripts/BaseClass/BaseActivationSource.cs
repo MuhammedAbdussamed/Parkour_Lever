@@ -29,7 +29,7 @@ public abstract class BaseActivationSource : BaseInteractable
     {
         this.isActive = isActive;
         OnPowerEvent?.Invoke();
-        objAnimator.SetBool("isActive", isActive);
+        SetStateAnimation();
     }
 
     /*-----------------------------------*/
@@ -42,6 +42,10 @@ public abstract class BaseActivationSource : BaseInteractable
     {
         OnPowerEvent?.Invoke();
     }
+
+    /*-----------------------------------*/
+
+    protected virtual void SetStateAnimation(){ }
 
     #endregion
 }

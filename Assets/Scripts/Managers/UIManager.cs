@@ -22,17 +22,20 @@ public class UIManager : MonoBehaviour
 
     // Events
     public static event Action<bool, Keypad> OnUIKeypadOpened;
-    
+    public static event Action<int> OnUILaserOpened;
+
     void OnEnable()
     {
-        Keypad.OnOpenKeypad += OpenKeypadMenu;
+        Keypad.OnOpenKeypad += OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
+        LaserPanel.OnLaserMenuOpen += OpenUILaser;
     }
 
     void OnDisable()
     {
-        Keypad.OnOpenKeypad -= OpenKeypadMenu;
+        Keypad.OnOpenKeypad -= OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
+        LaserPanel.OnLaserMenuOpen -= OpenUILaser;
     }
 
     private void Awake()
@@ -43,27 +46,30 @@ public class UIManager : MonoBehaviour
 
     #region ----- Functions -----
 
-    public void CloseLaserMenu()
+    /*-------------LaserMenu-------------*/
+
+    private void OpenUILaser(int buttonNumber)
+    {
+        laserMenu.gameObject.SetActive(true);
+        OnUILaserOpened?.Invoke(buttonNumber);
+    }
+
+    /*---*/
+
+    public void CloseUILaser()
     {
         laserMenu.gameObject.SetActive(false);
     }
 
     /*----------OnKeypadFunct-----------*/
 
-    private void OpenKeypadMenu(bool isOpen, Keypad keypad)
+    private void OpenUIKeypad(bool isOpen, Keypad keypad)
     {
         SetPlayerUI(false);
-        OpenUIKeypad();
+        keypadMenu.gameObject.SetActive(true);
 
         Debug.Log("UIManager event tetikleniyor");
         OnUIKeypadOpened?.Invoke(isOpen, keypad);
-    }
-
-    /*---*/
-
-    private void OpenUIKeypad()
-    {
-        keypadMenu.gameObject.SetActive(true);
     }
 
     /*---*/

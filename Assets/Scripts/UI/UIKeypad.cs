@@ -60,15 +60,25 @@ public class UIKeypad : MonoBehaviour
     {
         if (isKeypadOpen)
         {
-            Debug.Log("Çalişiyor");
             EventSystem.current.SetSelectedGameObject(inputField.gameObject);   // Seçili nesne yaparak input alanına yazı yazabilmeyi sağlar
             inputField.ActivateInputField();                                    // Input alanını aktif hale getirir ve yazı yazabilmeyi sağlar
             currentKeypad = keypad;
         }
         else
-        {
-            currentKeypad = null;
-        }
+        { currentKeypad = null; }
+    }
+
+    /*---*/
+
+    IEnumerator CloseKeypadRituel()
+    {
+        currentKeypad.TurnOn();
+        PasswordCorrectAnim();
+        uiAudio.PlayCorrectPasswordSound();
+
+        yield return new WaitForSeconds(1f);                // Animasyon devreye girdikten sonra 1 saniye bekle ve keypadi öyle kapat ki oyuncu ne olduğunu görsün
+
+        OnKeypadCloseEvent?.Invoke();
     }
 
     /*---------Password--------*/
@@ -97,19 +107,6 @@ public class UIKeypad : MonoBehaviour
             PasswordFailedAnim();                           // Şifre yanlış animasyonunu oynatır
             ResetOnFail();                                  // Input alanını resetler ve tekrar yazabilmeyi sağlar
         }
-    }
-
-    /*---*/
-
-    IEnumerator CloseKeypadRituel()
-    {
-        currentKeypad.TurnOn();
-        PasswordCorrectAnim();
-        uiAudio.PlayCorrectPasswordSound();
-
-        yield return new WaitForSeconds(1f);
-
-        OnKeypadCloseEvent?.Invoke();
     }
 
     /*---*/

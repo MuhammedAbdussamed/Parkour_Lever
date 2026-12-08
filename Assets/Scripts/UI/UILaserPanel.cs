@@ -7,12 +7,12 @@ public class UILaserPanel : MonoBehaviour
 
     void OnEnable()
     {
-
+        UIManager.OnUILaserOpened += OpenLaserMenu;
     }
 
     void OnDisable()
     {
-
+        UIManager.OnUILaserOpened -= OpenLaserMenu;
     }
 
     void Awake()
@@ -20,17 +20,10 @@ public class UILaserPanel : MonoBehaviour
         buttons = GetComponentsInChildren<Button>(true);        // Pasif objeleri de dahil et
     }
 
-    void Update()
-    {
-        
-    }
-
     #region ----- Functions -----
 
     private void OpenLaserMenu(int laserMachineNumber)
     {
-        this.gameObject.SetActive(true);
-
         for (int i = 0; i < laserMachineNumber; i++)
         {
             buttons[i].gameObject.SetActive(true);

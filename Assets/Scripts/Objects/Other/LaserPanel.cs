@@ -7,16 +7,20 @@ public class LaserPanel : BaseInteractable
     private LaserMachine[] laserMachines;
     private LaserMachine currentLaserMachine;
 
+    
+
     // Events
     public static event Action<int> OnLaserMenuOpen;
 
     // Variables
     private bool isPanelOpen;
 
-    protected override void Awake()
+    protected void Awake()
     {
-        laserMachines = FindObjectsByType<LaserMachine>();
-        
+        laserMachines = FindObjectsByType<LaserMachine>(
+        FindObjectsInactive.Include
+        );
+
         currentLaserMachine = null;
 
         isPanelOpen = false;

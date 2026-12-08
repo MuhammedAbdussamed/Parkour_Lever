@@ -17,6 +17,7 @@ public class PressurePlate : BaseActivationSource
     [SerializeField] private PuzzleShower puzzleShowers;
 
     // Components
+    private AudioSource pressurePlateAudio;
     private MeshRenderer meshRenderer;
     private Material baseMaterial;
 
@@ -24,11 +25,10 @@ public class PressurePlate : BaseActivationSource
     private List<GameObject> weights = new List<GameObject>();
     private float weightSum;
 
-    protected override void Awake()
+    protected void Awake()
     {
         // Components
-        objAudio = GetComponent<AudioSource>();
-        objAnimator = null;                                              // Pressure plate animasyon kullanmıyor, bu yüzden null olarak ayarla
+        pressurePlateAudio = GetComponent<AudioSource>();                                    
 
         // Assigns
         meshRenderer = GetComponent<MeshRenderer>();
@@ -70,19 +70,7 @@ public class PressurePlate : BaseActivationSource
 
     #region ----- Functions -----
 
-    private void SetPuzzleSettings()
-    {
-        if (puzzleShowers == null)
-        {
-            return;
-        }
-        else
-        {
-            massActivateValue = float.Parse(puzzleShowers.currentPuzzle.answer);
-        }
-    }
-
-    /*------------------------------*/
+    /*----------Comparing----------*/
 
     private bool CompareMass()
     {
@@ -91,7 +79,7 @@ public class PressurePlate : BaseActivationSource
             case CompareSituation.GreaterThan:
                 compareSign = "> ";
                 return weightSum > massActivateValue;
-                
+
             case CompareSituation.LessThan:
                 compareSign = "< ";
                 return weightSum < massActivateValue;
@@ -113,7 +101,19 @@ public class PressurePlate : BaseActivationSource
         }
     }
 
-    /*------------------------------*/
+    /*-----*/
+
+    private void CalculateSumWeight()
+    {
+        weightSum = 0f;
+
+        for (int i = 0; i < weights.Count; i++)
+        {
+            weightSum += weights[i].GetComponent<Rigidbody>().mass;
+        }
+    }
+
+    /*-----*/
 
     private void CheckActivateMass()
     {
@@ -129,19 +129,21 @@ public class PressurePlate : BaseActivationSource
         }
     }
 
-    /*------------------------------*/
+    /*------------Puzzle-------------*/
 
-    private void CalculateSumWeight()
+    private void SetPuzzleSettings()
     {
-        weightSum = 0f;
-
-        for (int i = 0; i < weights.Count; i++)
+        if (puzzleShowers == null)
         {
-            weightSum += weights[i].GetComponent<Rigidbody>().mass;
+            return;
+        }
+        else
+        {
+            massActivateValue = float.Parse(puzzleShowers.currentPuzzle.answer);
         }
     }
 
-    /*------------------------------*/
+    /*----------Activation-----------*/
 
     public override void TurnOff()
     {
@@ -149,14 +151,16 @@ public class PressurePlate : BaseActivationSource
         InvokePowerEvent();
     }
 
-    /*-----------------------------*/
+    /*-----------Printing------------*/
 
     private void PrintMassActValue()
     {
         massText.text = compareSign + massActivateValue.ToString();
     }
 
-    /*-----------------------------*/
+    #endregion
+
+    #region ----- Enums -----
 
     private enum CompareSituation
     {

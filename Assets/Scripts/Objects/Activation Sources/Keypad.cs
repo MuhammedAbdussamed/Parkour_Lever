@@ -14,17 +14,17 @@ public class Keypad : BaseActivationSource
     // Childs 
     private GameObject activateLight;
 
+    // Components
+    protected Animator keypadAnimator;
+
     // Events
     public static event Action<bool, Keypad> OnOpenKeypad;
     public static event Action<int> OnSetInput;
 
-    protected override void Awake()
+    protected void Awake()
     {
-        base.Awake();
-        isKeypadOpen = false;
-        activateLight = transform.Find("ActivateLight").gameObject;
-
-        SetActivateLight(false);
+        Assigns();
+        SetActivateLight(isActive);
     }
 
     protected void Start()
@@ -34,7 +34,23 @@ public class Keypad : BaseActivationSource
 
     #region ----- Functions -----
 
-    /*-------------Interact Function------------*/
+    /*--------------Assigns------------*/
+
+    private void Assigns()
+    {
+        isKeypadOpen = false;
+        activateLight = transform.Find("ActivateLight").gameObject;
+        keypadAnimator = GetComponent<Animator>();
+    }
+
+    /*---*/
+
+    private void PuzzleAnswerToPassword()
+    {
+        password = puzzleShowers.currentPuzzle.answer;
+    }
+
+    /*---------Interact Function--------*/
 
     public override void InteractFunction()
     {
@@ -50,7 +66,7 @@ public class Keypad : BaseActivationSource
         isKeypadOpen = !isKeypadOpen;
     }
 
-    /*----------------------------------*/
+    /*--------Activate Functions----------*/
 
     public override void TurnOn()
     {
@@ -58,15 +74,8 @@ public class Keypad : BaseActivationSource
         InvokePowerEvent();
         CloseForever();
     }
-
-    /*----------------------------------*/
-
-    private void PuzzleAnswerToPassword()
-    {
-        password = puzzleShowers.currentPuzzle.answer;
-    }
-
-    /*---------------------------------*/
+    
+    /*---*/
 
     private void CloseForever()
     {
@@ -74,7 +83,7 @@ public class Keypad : BaseActivationSource
         {
             int layerInt = LayerMask.NameToLayer("Default");
             gameObject.layer = layerInt;
-            SetActivateLight(true);
+            SetActivateLight(isActive);
         }
     }
 

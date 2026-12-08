@@ -35,11 +35,6 @@ public class UIPlayer : MonoBehaviour
         staminaBar.maxValue = playerStats.maxStamina;
     }
 
-    void Start()
-    {
-        
-    }
-
     void Update()
     {
         SetStaminaBar();
