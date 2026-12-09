@@ -7,8 +7,6 @@ public class LaserPanel : BaseInteractable
     private LaserMachine[] laserMachines;
     private LaserMachine currentLaserMachine;
 
-    
-
     // Events
     public static event Action<int> OnLaserMenuOpen;
 

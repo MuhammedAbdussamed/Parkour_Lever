@@ -17,7 +17,9 @@ public class UILaserPanel : MonoBehaviour
 
     void Awake()
     {
+        Debug.Log("UILaserPanel Awake çalıştı!");
         buttons = GetComponentsInChildren<Button>(true);        // Pasif objeleri de dahil et
+        Debug.Log($"Found Buttons: {buttons.Length}");
     }
 
     #region ----- Functions -----

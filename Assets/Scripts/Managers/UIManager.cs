@@ -15,6 +15,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Canvas dynamicUI;
     [SerializeField] private Canvas keypadMenu;
     [SerializeField] private Canvas laserMenu;
+    [SerializeField] private Canvas robotMenu;
 
     // Components
     private Animator uiAnim;
@@ -23,12 +24,14 @@ public class UIManager : MonoBehaviour
     // Events
     public static event Action<bool, Keypad> OnUIKeypadOpened;
     public static event Action<int> OnUILaserOpened;
+    public static event Action OnRobotMenuOpened;
 
     void OnEnable()
     {
         Keypad.OnOpenKeypad += OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen += OpenUILaser;
+        Robot.OnRobotInteracted += OpenRobotMenu;
     }
 
     void OnDisable()
@@ -36,6 +39,7 @@ public class UIManager : MonoBehaviour
         Keypad.OnOpenKeypad -= OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen -= OpenUILaser;
+        Robot.OnRobotInteracted -= OpenRobotMenu;
     }
 
     private void Awake()
@@ -45,6 +49,15 @@ public class UIManager : MonoBehaviour
     }
 
     #region ----- Functions -----
+
+    /*-------------RobotMenu-------------*/
+
+    private void OpenRobotMenu(bool isOpen,bool isTalkedOnce)
+    {
+        robotMenu.gameObject.SetActive(isOpen);
+        OnRobotMenuOpened?.Invoke();
+        SetPlayerUI(!isOpen);
+    }
 
     /*-------------LaserMenu-------------*/
 
