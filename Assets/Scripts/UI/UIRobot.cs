@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using static UnityEditor.Rendering.MaterialUpgrader;
 
@@ -9,6 +10,12 @@ public class UIRobot : MonoBehaviour
     private Canvas activationSourceInfo;
     private Canvas activationReceiversInfo;
     private Canvas puzzleInfo;
+
+    // TextMeshPros
+    private TextMeshProUGUI welcomeDialogue;
+
+    // Variables
+    private bool isOpenedOnce;
 
     void OnEnable()
     {
@@ -40,21 +47,57 @@ public class UIRobot : MonoBehaviour
 
     private void Assigns()
     {
+        // Main menu
         mainInfo = transform.Find("MainInfoMenu").GetComponent<Canvas>();
-        activationSourceInfo = transform.Find("ActivationSourcesInfo").GetComponent<Canvas>();
-        activationReceiversInfo = transform.Find("ActivationReceiversInfo").GetComponent<Canvas>();
+
+        // Main menu > infos 
         puzzleInfo = transform.Find("PuzzleInfo").GetComponent<Canvas>();
+        activationSourceInfo = transform.Find("ActivationSourceInfo").GetComponent<Canvas>();
+        activationReceiversInfo = transform.Find("ActivationReceiversInfo").GetComponent<Canvas>();
+
+        // Welcome Dialogue
+        welcomeDialogue = transform.Find("WelcomeDialogue").GetComponent<TextMeshProUGUI>(); 
+
     }
 
-    private void OpenActivationSourcesInfo()
+    /*-----------OpenUI-----------*/
+
+    private void OpenDialogue()
+    {
+        if (!isOpenedOnce)
+        {
+            welcomeDialogue.gameObject.SetActive(true);
+            isOpenedOnce = true;
+        }
+        else
+        {
+            welcomeDialogue.gameObject.SetActive(false);
+            mainInfo.gameObject.SetActive(true);
+        }
+    }
+
+    /*---*/
+
+    private void ActivateActivationSourcesInfo()
+    {
+
+    }   
+
+    /*---*/
+
+    private void ActivateActivationReceiversInfo()
     {
 
     }
 
-    private void OpenActivationReceiversInfo()
+    /*---*/
+
+    private void ActivatePuzzlesInfo()
     {
 
     }
+
+    /*---*/
 
     /*
     private IEnumerator TypeText(string dialogue)
