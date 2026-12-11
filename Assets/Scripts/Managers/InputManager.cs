@@ -36,17 +36,19 @@ public class InputManager : MonoBehaviour
     void OnEnable()
     {
         AssignInputToEvents(true);
-        playerController.OnAnchored += SetLockInput;
+        playerController.OnAnchored += SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen += OpenCursorLock;
+        UIManager.OnRobotMenuOpened += SetMouseLock;
     }
 
     void OnDisable()
     {
         AssignInputToEvents(false);
-        playerController.OnAnchored -= SetLockInput;
+        playerController.OnAnchored -= SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen -= OpenCursorLock;
+        UIManager.OnRobotMenuOpened -= SetMouseLock;
     }
 
     void Awake()
@@ -99,10 +101,25 @@ public class InputManager : MonoBehaviour
 
     /*---*/
 
-    private void OpenCursorLock(int num)
+    private void OpenCursorLock(int num)            // Laser panelinde ki event için int değeri almak zorunda ama kullanmiyor
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    private void SetMouseLock(bool isOpen)                  
+    {
+        if (isOpen)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = true;
+        }
+        
     }
 
     /*---*/
@@ -141,7 +158,7 @@ public class InputManager : MonoBehaviour
 
     /*---*/
 
-    private void SetLockInput(bool isAnchored)
+    private void SetLockInputToAnchored(bool isAnchored)
     {
         if (isAnchored)
         {
@@ -158,6 +175,7 @@ public class InputManager : MonoBehaviour
     private void SetCharacterDefaultState()
     {
         movementMap.Enable();
+        OpenCursorLock(3);                          // 3 ün bir önemi yok
     }
 
     /*------------ Jump --------------*/

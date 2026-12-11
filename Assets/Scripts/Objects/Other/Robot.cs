@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Robot : BaseInteractable
 {
+    // Components 
+    private Animator robotAnimator;
 
     // Variables
     private RobotState robotState;
@@ -14,24 +16,43 @@ public class Robot : BaseInteractable
 
     void Awake()
     {
-        robotState = RobotState.Idle;
+        robotAnimator = GetComponent<Animator>();
+        SwitchAnimState(RobotState.Idle);
         isTalkedOnce = false;
-    }
-
-    void Start()
-    {
-        
-    }
-
-    void Update()
-    {
-        
     }
 
     public override void InteractFunction()
     {
         isInteracting = !isInteracting;
         OnRobotInteracted?.Invoke(isInteracting, isTalkedOnce);
+    }
+
+    public void SwitchAnimState(RobotState robotState)
+    {
+        this.robotState = robotState;
+
+        switch (robotState)
+        {
+            case RobotState.Idle:
+                SetAnimationState(RobotState.Idle);
+                break;
+
+            case RobotState.DialogueWaiting:
+                SetAnimationState(RobotState.DialogueWaiting);
+                break;
+
+            case RobotState.Talking:
+                SetAnimationState(RobotState.Talking);
+                break;
+
+        }
+    }
+
+    private void SetAnimationState(RobotState robotState)
+    {
+        float animIndex = (float)robotState;
+
+        robotAnimator.SetFloat("AnimationState", animIndex);
     }
 
     public enum RobotState

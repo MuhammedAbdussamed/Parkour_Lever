@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -5,6 +6,12 @@ using static UnityEditor.Rendering.MaterialUpgrader;
 
 public class UIRobot : MonoBehaviour
 {
+    [Header("Script References")]
+    [SerializeField] private Robot robotScript;
+
+    [Header("UI Stats")]
+    [SerializeField] private float readSpeed;
+
     // Canvases
     private Canvas mainInfo;
     private Canvas activationSourceInfo;
@@ -13,10 +20,12 @@ public class UIRobot : MonoBehaviour
 
     // TextMeshPros
     private TextMeshProUGUI welcomeDialogue;
+    private TextMeshProUGUI mainInfoText;
 
     // Variables
     private bool isOpenedOnce;
-
+    private int currentVisibleLetter;
+    
     void OnEnable()
     {
         UIManager.OnRobotMenuOpened += OpenDialogue;
@@ -32,23 +41,13 @@ public class UIRobot : MonoBehaviour
         Assigns();
     }
 
-    void Start()
-    {
-        
-    }
-
-    
-    void Update()
-    {
-        
-    }
-
     #region ----- Functions -----
 
     private void Assigns()
     {
         // Main menu
         mainInfo = transform.Find("MainInfoMenu").GetComponent<Canvas>();
+        mainInfoText = transform.Find("MainInfoMenu/MainInfoText").GetComponent<TextMeshProUGUI>();
 
         // Main menu > infos 
         puzzleInfo = transform.Find("PuzzleInfo").GetComponent<Canvas>();
@@ -62,61 +61,87 @@ public class UIRobot : MonoBehaviour
 
     /*-----------OpenUI-----------*/
 
-    private void OpenDialogue()
+    private void OpenDialogue(bool isOpen)          // Burada ki bool da kullanilmiyor.
     {
+        if (!isOpen)
+        {
+            CloseAll();
+        }
+
         if (!isOpenedOnce)
         {
             welcomeDialogue.gameObject.SetActive(true);
             isOpenedOnce = true;
+            StartCoroutine(ReadDialogue(welcomeDialogue));
         }
         else
         {
             welcomeDialogue.gameObject.SetActive(false);
-            mainInfo.gameObject.SetActive(true);
+            ToggleMainInfoMenu(true);
+            StartCoroutine(ReadDialogue(mainInfoText));
         }
     }
 
     /*---*/
 
-    private void ActivateActivationSourcesInfo()
+    IEnumerator ReadDialogue(TextMeshProUGUI dialogue)
     {
+        dialogue.maxVisibleCharacters = 0;
+        float timer = 0;
 
-    }   
+        int letterNumber = dialogue.text.Length;
 
-    /*---*/
-
-    private void ActivateActivationReceiversInfo()
-    {
-
-    }
-
-    /*---*/
-
-    private void ActivatePuzzlesInfo()
-    {
-
-    }
-
-    /*---*/
-
-    /*
-    private IEnumerator TypeText(string dialogue)
-    {
-
-
-        /*
-        dialogueText.text = dialogue;
-        dialogueText.maxVisibleCharacters = 0;
-
-        for (int i = 0; i < dialogueText.textInfo.characterCount; i++)
+        while (dialogue.maxVisibleCharacters < letterNumber)
         {
-            dialogueText.maxVisibleCharacters = i + 1;
+            timer += Time.deltaTime;
 
-            yield return new WaitForSeconds(characterDelay);
+            dialogue.maxVisibleCharacters = Mathf.FloorToInt(timer * readSpeed);
+
+            yield return null;
         }
 
-        typingCoroutine = null;
-        */
+        dialogue.maxVisibleCharacters = letterNumber;
+
+    }
+
+    private void CloseAll()
+    {
+        mainInfo.gameObject.SetActive(false);
+        activationSourceInfo.gameObject.SetActive(false);
+        activationReceiversInfo.gameObject.SetActive(false);
+        puzzleInfo.gameObject.SetActive(false);
+    }
+
+    /*---*/
+
+    private void ToggleMainInfoMenu(bool isOpen)
+    {
+        mainInfo.gameObject.SetActive(isOpen);
+    }
+
+    /*---*/
+
+    public void ActivateActivationSourcesInfo(bool isOpen)
+    {
+        ToggleMainInfoMenu(false);
+        activationSourceInfo.gameObject.SetActive(isOpen);
+    }
+
+    /*---*/
+
+    public void ActivateActivationReceiversInfo(bool isOpen)
+    {
+        ToggleMainInfoMenu(false);
+        activationReceiversInfo.gameObject.SetActive(isOpen);
+    }
+
+    /*---*/
+
+    public void ActivatePuzzlesInfo(bool isOpen)
+    {
+        ToggleMainInfoMenu(false);
+        puzzleInfo.gameObject.SetActive(isOpen);
+    }
 
     #endregion
 }

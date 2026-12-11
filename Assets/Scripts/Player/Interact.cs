@@ -63,6 +63,9 @@ public class Interact : MonoBehaviour
 
     private void TakeObjectScript()
     {
+        if (interactingObject == null) 
+        { return; }
+
         CheckObjTag();
 
         if (interactingObject.TryGetComponent<BaseInteractable>(out var interactableScript))

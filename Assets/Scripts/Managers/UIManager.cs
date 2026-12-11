@@ -24,7 +24,7 @@ public class UIManager : MonoBehaviour
     // Events
     public static event Action<bool, Keypad> OnUIKeypadOpened;
     public static event Action<int> OnUILaserOpened;
-    public static event Action OnRobotMenuOpened;
+    public static event Action<bool> OnRobotMenuOpened;
 
     void OnEnable()
     {
@@ -54,9 +54,18 @@ public class UIManager : MonoBehaviour
 
     private void OpenRobotMenu(bool isOpen,bool isTalkedOnce)
     {
-        robotMenu.gameObject.SetActive(isOpen);
-        OnRobotMenuOpened?.Invoke();
-        SetPlayerUI(!isOpen);
+        if (isOpen)
+        {
+            robotMenu.gameObject.SetActive(isOpen);
+            OnRobotMenuOpened?.Invoke(isOpen);
+            SetPlayerUI(!isOpen);
+        }
+        else
+        {
+            OnRobotMenuOpened?.Invoke(isOpen);
+            robotMenu.gameObject.SetActive(isOpen);
+            SetPlayerUI(!isOpen);
+        }
     }
 
     /*-------------LaserMenu-------------*/
