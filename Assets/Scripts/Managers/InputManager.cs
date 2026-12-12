@@ -39,7 +39,8 @@ public class InputManager : MonoBehaviour
         playerController.OnAnchored += SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen += OpenCursorLock;
-        UIManager.OnRobotMenuOpened += SetMouseLock;
+        UIManager.OnRobotMenuOpened += SetCharacterLock;
+        UIRobot.OnUIRobotClosed += SetCharacterLock;
     }
 
     void OnDisable()
@@ -48,7 +49,8 @@ public class InputManager : MonoBehaviour
         playerController.OnAnchored -= SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen -= OpenCursorLock;
-        UIManager.OnRobotMenuOpened -= SetMouseLock;
+        UIManager.OnRobotMenuOpened -= SetCharacterLock;
+        UIRobot.OnUIRobotClosed -= SetCharacterLock;
     }
 
     void Awake()
@@ -107,19 +109,32 @@ public class InputManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    private void SetMouseLock(bool isOpen)                  
+    /*---*/
+
+    private void SetPlayerInteracting(bool isOpen, bool nothing)   // 2. boolun önemi yok
     {
         if (isOpen)
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            interact.Disable();
         }
         else
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = true;
+            interact.Enable();
         }
-        
+    }
+
+    private void SetCharacterLock(bool isOpen)                  
+    {
+        if (isOpen)
+        {
+            OpenCursorLock(0);                          // 0 in bir önemi yok
+        }
+        else
+        {
+            LockCursor();
+        }
+
+        SetPlayerInteracting(isOpen, isOpen);
     }
 
     /*---*/

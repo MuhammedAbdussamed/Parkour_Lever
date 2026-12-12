@@ -9,7 +9,6 @@ using static UnityEngine.Rendering.DebugUI;
 
 public class UIManager : MonoBehaviour
 {
-
     [Header("Canvases")]
     [SerializeField] private Canvas playerUI;
     [SerializeField] private Canvas dynamicUI;
@@ -31,7 +30,8 @@ public class UIManager : MonoBehaviour
         Keypad.OnOpenKeypad += OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen += OpenUILaser;
-        Robot.OnRobotInteracted += OpenRobotMenu;
+        Robot.OnRobotInteracted += ToggleRobotMenu;
+        UIRobot.OnUIRobotClosed -= CloseRobotMenu;
     }
 
     void OnDisable()
@@ -39,7 +39,8 @@ public class UIManager : MonoBehaviour
         Keypad.OnOpenKeypad -= OpenUIKeypad;
         UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen -= OpenUILaser;
-        Robot.OnRobotInteracted -= OpenRobotMenu;
+        Robot.OnRobotInteracted -= ToggleRobotMenu;
+        UIRobot.OnUIRobotClosed -= CloseRobotMenu;
     }
 
     private void Awake()
@@ -52,7 +53,7 @@ public class UIManager : MonoBehaviour
 
     /*-------------RobotMenu-------------*/
 
-    private void OpenRobotMenu(bool isOpen,bool isTalkedOnce)
+    private void ToggleRobotMenu(bool isOpen,bool isTalkedOnce)
     {
         if (isOpen)
         {
@@ -66,6 +67,14 @@ public class UIManager : MonoBehaviour
             robotMenu.gameObject.SetActive(isOpen);
             SetPlayerUI(!isOpen);
         }
+    }
+
+    /*---*/
+
+    private void CloseRobotMenu(bool nothing)       // boolun bir önemi yok
+    {
+        robotMenu.gameObject.SetActive(false);
+        SetPlayerUI(true);
     }
 
     /*-------------LaserMenu-------------*/
