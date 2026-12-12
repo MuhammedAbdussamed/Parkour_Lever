@@ -23,7 +23,7 @@ public class UIManager : MonoBehaviour
     // Events
     public static event Action<bool, Keypad> OnUIKeypadOpened;
     public static event Action<int> OnUILaserOpened;
-    public static event Action<bool> OnRobotMenuOpened;
+    public static event Action<bool> OnRobotMenuToggled;
 
     void OnEnable()
     {
@@ -31,7 +31,7 @@ public class UIManager : MonoBehaviour
         UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen += OpenUILaser;
         Robot.OnRobotInteracted += ToggleRobotMenu;
-        UIRobot.OnUIRobotClosed -= CloseRobotMenu;
+        UIRobot.OnUIRobotClosed += ToggleRobotMenu;
     }
 
     void OnDisable()
@@ -40,7 +40,7 @@ public class UIManager : MonoBehaviour
         UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
         LaserPanel.OnLaserMenuOpen -= OpenUILaser;
         Robot.OnRobotInteracted -= ToggleRobotMenu;
-        UIRobot.OnUIRobotClosed -= CloseRobotMenu;
+        UIRobot.OnUIRobotClosed -= ToggleRobotMenu;
     }
 
     private void Awake()
@@ -53,28 +53,13 @@ public class UIManager : MonoBehaviour
 
     /*-------------RobotMenu-------------*/
 
-    private void ToggleRobotMenu(bool isOpen,bool isTalkedOnce)
+    private void ToggleRobotMenu(bool isOpen, bool isTalkedOnce)
     {
-        if (isOpen)
-        {
-            robotMenu.gameObject.SetActive(isOpen);
-            OnRobotMenuOpened?.Invoke(isOpen);
-            SetPlayerUI(!isOpen);
-        }
-        else
-        {
-            OnRobotMenuOpened?.Invoke(isOpen);
-            robotMenu.gameObject.SetActive(isOpen);
-            SetPlayerUI(!isOpen);
-        }
-    }
+        robotMenu.gameObject.SetActive(isOpen);
 
-    /*---*/
+        OnRobotMenuToggled?.Invoke(isOpen);
 
-    private void CloseRobotMenu(bool nothing)       // boolun bir önemi yok
-    {
-        robotMenu.gameObject.SetActive(false);
-        SetPlayerUI(true);
+        SetPlayerUI(!isOpen);
     }
 
     /*-------------LaserMenu-------------*/
@@ -99,7 +84,6 @@ public class UIManager : MonoBehaviour
         SetPlayerUI(false);
         keypadMenu.gameObject.SetActive(true);
 
-        Debug.Log("UIManager event tetikleniyor");
         OnUIKeypadOpened?.Invoke(isOpen, keypad);
     }
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using static UnityEditor.Rendering.MaterialUpgrader;
 
 public class UIRobot : MonoBehaviour
@@ -15,7 +16,7 @@ public class UIRobot : MonoBehaviour
     [SerializeField] private float readSpeed;
 
     // Canvases
-    private Canvas mainInfo;
+    private Canvas infoMenu;
     private Canvas activationSourceInfo;
     private Canvas activationReceiversInfo;
     private Canvas puzzleInfo;
@@ -24,28 +25,32 @@ public class UIRobot : MonoBehaviour
 
     // TextMeshPros
     private TextMeshProUGUI welcomeDialogue;
-    private TextMeshProUGUI mainInfoText;
+    private TextMeshProUGUI infoMenuText;
+    private TextMeshProUGUI actSourceInfoText;
+    private TextMeshProUGUI actReceiversInfoText;
+    private TextMeshProUGUI puzzleInfoText;
 
     // Buttons
     private Transform nextButton;
     private Transform previousButton;
-    private Transform exitButton;
     
     // Variables
     private bool isOpenedOnce;
-    public int currentUiIndex;
+    private int currentUiIndex;
+    private TextMeshProUGUI currentText;
+    private Coroutine readingCoroutine;
 
     // Events
-    public static event Action<bool> OnUIRobotClosed;
+    public static event Action<bool, bool> OnUIRobotClosed;     // 2. boolun bir önemi yok
     
     void OnEnable()
     {
-        UIManager.OnRobotMenuOpened += ToggleDialogue;
+        UIManager.OnRobotMenuToggled += ToggleDialogue;
     }
 
     void OnDisable()
     {
-        UIManager.OnRobotMenuOpened -= ToggleDialogue;
+        UIManager.OnRobotMenuToggled -= ToggleDialogue;
     }
 
     void Awake()
@@ -61,22 +66,25 @@ public class UIRobot : MonoBehaviour
         welcomeScreen = transform.Find("WelcomeScreen").GetComponent<Canvas>();
 
         // Main menu
-        mainInfo = transform.Find("MainInfoMenu").GetComponent<Canvas>();
-        mainInfoText = transform.Find("MainInfoMenu/MainInfoText").GetComponent<TextMeshProUGUI>();
+        infoMenu = transform.Find("InfoMenu").GetComponent<Canvas>();
+        infoMenuText = transform.Find("InfoMenu/MainInfoText").GetComponent<TextMeshProUGUI>();
 
         // Main menu > infos 
-        puzzleInfo = transform.Find("PuzzleInfo").GetComponent<Canvas>();
-        activationSourceInfo = transform.Find("ActivationSourceInfo").GetComponent<Canvas>();
-        activationReceiversInfo = transform.Find("ActivationReceiversInfo").GetComponent<Canvas>();
+        puzzleInfo = transform.Find("PuzzleInfoMenu").GetComponent<Canvas>();
+        activationSourceInfo = transform.Find("ActivationSourceInfoMenu").GetComponent<Canvas>();
+        activationReceiversInfo = transform.Find("ActivationReceiversInfoMenu").GetComponent<Canvas>();
 
-        // Welcome Dialogue
+        // Dialogues
         welcomeDialogue = transform.Find("WelcomeScreen/WelcomeDialogue").GetComponent<TextMeshProUGUI>();
+        actSourceInfoText = transform.Find("ActivationSourceInfoMenu/ActSourceInfo").GetComponent<TextMeshProUGUI>();
+        actReceiversInfoText = transform.Find("ActivationReceiversInfoMenu/ActReceiversInfo").GetComponent<TextMeshProUGUI>();
+        puzzleInfoText = transform.Find("PuzzleInfoMenu/PuzzleInfo").GetComponent<TextMeshProUGUI>();
 
         // AllCanvases
         allCanvases = new Dictionary<string, Canvas>()
         {
             { "WelcomeScreen", welcomeScreen },
-            { "MainInfo", mainInfo },
+            { "InfoMenu", infoMenu },
             { "ActivationSourceInfo", activationSourceInfo },
             { "ActivationReceiversInfo", activationReceiversInfo },
             { "PuzzleInfo", puzzleInfo }
@@ -85,80 +93,116 @@ public class UIRobot : MonoBehaviour
         // Buttons
         nextButton = transform.Find("NextButton");
         previousButton = transform.Find("PreviousButton");
-        exitButton = transform.Find("ExitButton");
     }
 
     /*-----------OpenUI-----------*/
 
-    public void ToggleDialogue(bool isOpen)             // İlk konuşmada welcomeScreeni sonrakilerde main info menüyü aç.
+    public void ToggleDialogue(bool isOpen)
     {
+        if(!isOpen)
+        { return; }
+
         if (!isOpenedOnce)
         {
-            SetActiveCanvas(allCanvases["WelcomeScreen"]);
-            OpenDialogue(welcomeDialogue);
             currentUiIndex = 0;
+            SetActiveCanvas(allCanvases["WelcomeScreen"]);
             isOpenedOnce = true;
         }
-
         else
         {
-            SetActiveCanvas(allCanvases["MainInfo"]);
-            OpenDialogue(mainInfoText);
             currentUiIndex = 1;
+            SetActiveCanvas(allCanvases["InfoMenu"]);
         }
-    }
-
-    /*---*/
-
-    private void OpenDialogue(TextMeshProUGUI text) 
-    {
-        text.gameObject.SetActive(true);
-        StartCoroutine(ReadDialogue(text));
     }
 
     /*---*/
 
     private void SetActiveCanvas(Canvas currentUI)
     {
+        if (readingCoroutine != null)
+            StopCoroutine(readingCoroutine);
+
         for (int i = 0; i < allCanvases.Count; i++)
         {
             allCanvases.ElementAt(i).Value.gameObject.SetActive(false);
         }
 
         currentUI.gameObject.SetActive(true);
+
         HidePassButtons();
+
+        readingCoroutine = StartCoroutine(ReadDialogue());
     }
 
     /*---*/
 
-    IEnumerator ReadDialogue(TextMeshProUGUI dialogue)
+    IEnumerator ReadDialogue()
     {
-        dialogue.maxVisibleCharacters = 0;
+        SetCurrentReadingDialogue();
+
+        currentText.gameObject.SetActive(true);
+
+        currentText.ForceMeshUpdate();
+
+        currentText.maxVisibleCharacters = 0;
 
         float timer = 0;
+        int letterNumber = currentText.textInfo.characterCount;
 
-        int letterNumber = dialogue.text.Length;
+        robotScript.SwitchAnimState(Robot.RobotState.Talking);
 
-        while (dialogue.maxVisibleCharacters < letterNumber)
+        while (currentText.maxVisibleCharacters < letterNumber)
         {
             timer += Time.deltaTime;
 
-            dialogue.maxVisibleCharacters = Mathf.FloorToInt(timer * readSpeed);
-
-            Debug.Log(dialogue.maxVisibleCharacters);
+            currentText.maxVisibleCharacters = Mathf.FloorToInt(timer * readSpeed);
 
             yield return null;
         }
 
-        dialogue.maxVisibleCharacters = letterNumber;
+        robotScript.SwitchAnimState(Robot.RobotState.DialogueWaiting);
+        currentText.maxVisibleCharacters = letterNumber;
+    }
 
+    /*---*/
+
+    private void SetCurrentReadingDialogue()
+    {
+        switch (allCanvases.ElementAt(currentUiIndex).Key)
+        {
+            case "WelcomeScreen":
+                currentText = welcomeDialogue;
+                break;
+
+            case "InfoMenu":
+                currentText = infoMenuText;
+                break;
+
+            case "ActivationSourceInfo":
+                currentText = actSourceInfoText;
+                break;
+
+            case "ActivationReceiversInfo":
+                currentText = actReceiversInfoText;
+                break;
+
+            case "PuzzleInfo":
+                currentText = puzzleInfoText;
+                break;
+        }
     }
 
     /*---*/
 
     private void HidePassButtons()
     {
-        if (allCanvases.ElementAt(currentUiIndex).Value == allCanvases["MainInfo"])     // Açk canvas MainİnfoMenu ise
+        if (allCanvases.ElementAt(currentUiIndex).Value == allCanvases["WelcomeScreen"])
+        {
+            nextButton.gameObject.SetActive(true);
+            previousButton.gameObject.SetActive(false);
+        }
+
+        else if (allCanvases.ElementAt(currentUiIndex).Value == allCanvases["InfoMenu"])     // Açk canvas MainİnfoMenu ise
         {
             nextButton.gameObject.SetActive(false);
             previousButton.gameObject.SetActive(false);
@@ -182,14 +226,16 @@ public class UIRobot : MonoBehaviour
 
     /*---*/
 
-    public void CloseAll()
+    public void ExitAll()
     {
         for (int i = 0; i < allCanvases.Count; i++)
         {
             allCanvases.ElementAt(i).Value.gameObject.SetActive(false);
         }
 
-        OnUIRobotClosed?.Invoke(false);
+        EventSystem.current.SetSelectedGameObject(null);
+        robotScript.SwitchAnimState(Robot.RobotState.Idle);
+        OnUIRobotClosed?.Invoke(false,false);
     }
 
     /*---*/
@@ -204,39 +250,28 @@ public class UIRobot : MonoBehaviour
 
     public void GoPreviousCanvas()
     {
-        currentUiIndex--;
+        currentUiIndex = 1;
         SetActiveCanvas(allCanvases.ElementAt(currentUiIndex).Value);
-    }
-
-    /*---*/
-
-    private void ToggleMainInfoMenu(bool isOpen)
-    {
-        mainInfo.gameObject.SetActive(isOpen);
     }
 
     /*---*/
 
     public void ActivateActivationSourcesInfo(bool isOpen)
     {
-        ToggleMainInfoMenu(false);
-        activationSourceInfo.gameObject.SetActive(isOpen);
+        currentUiIndex = allCanvases.Keys.ToList().IndexOf("ActivationSourceInfo");
+        SetActiveCanvas(activationSourceInfo);
     }
-
-    /*---*/
 
     public void ActivateActivationReceiversInfo(bool isOpen)
     {
-        ToggleMainInfoMenu(false);
-        activationReceiversInfo.gameObject.SetActive(isOpen);
+        currentUiIndex = allCanvases.Keys.ToList().IndexOf("ActivationReceiversInfo");
+        SetActiveCanvas(activationReceiversInfo);
     }
-
-    /*---*/
 
     public void ActivatePuzzlesInfo(bool isOpen)
     {
-        ToggleMainInfoMenu(false);
-        puzzleInfo.gameObject.SetActive(isOpen);
+        currentUiIndex = allCanvases.Keys.ToList().IndexOf("PuzzleInfo");
+        SetActiveCanvas(puzzleInfo);
     }
 
     #endregion

@@ -24,6 +24,7 @@ public class Robot : BaseInteractable
     public override void InteractFunction()
     {
         isInteracting = !isInteracting;
+
         OnRobotInteracted?.Invoke(isInteracting, isTalkedOnce);
     }
 
@@ -48,7 +49,7 @@ public class Robot : BaseInteractable
         }
     }
 
-    private void SetAnimationState(RobotState robotState)
+    public void SetAnimationState(RobotState robotState)
     {
         float animIndex = (float)robotState;
 

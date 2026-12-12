@@ -18,7 +18,6 @@ public class Interact : MonoBehaviour
     // Variables
     private Collider interactingObject;
     private bool wasInteracting;
-    private bool isObjTurnable;
     private bool isRPressed;
 
     void OnEnable()
@@ -123,6 +122,9 @@ public class Interact : MonoBehaviour
 
     private Collider SendRaycastToMouse()
     {
+        if(playerStats.isAnchored)
+        { return null; }
+
         Vector2 mousePosition = Mouse.current.position.ReadValue();
 
         Ray ray = UnityEngine.Camera.main.ScreenPointToRay(mousePosition);

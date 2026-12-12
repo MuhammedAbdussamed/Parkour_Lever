@@ -18,6 +18,16 @@ public class PlayerStats : MonoBehaviour
     internal float defaultCharacterSpeed;
     internal bool isTired;
 
+    void OnEnable()
+    {
+        InputManager.OnRobotMenuClosed += SetAnchoring;
+    }
+
+    void OnDisable()
+    {
+        InputManager.OnRobotMenuClosed -= SetAnchoring;
+    }
+
     void Awake()
     {
         defaultCharacterSpeed = characterSpeed;
@@ -28,5 +38,10 @@ public class PlayerStats : MonoBehaviour
     void Update()
     {
         currentStamina = Mathf.Clamp(currentStamina, 0, maxStamina);
+    }
+
+    private void SetAnchoring()
+    {
+        isAnchored = false;
     }
 }

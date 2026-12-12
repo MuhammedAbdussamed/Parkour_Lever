@@ -32,6 +32,7 @@ public class InputManager : MonoBehaviour
     public event Action OnJumpEvent;
     public static event Action<bool> OnTurnObjectEvent;
     public static event Action OnInteractionEvent;
+    public static event Action OnRobotMenuClosed;
 
     void OnEnable()
     {
@@ -39,8 +40,7 @@ public class InputManager : MonoBehaviour
         playerController.OnAnchored += SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen += OpenCursorLock;
-        UIManager.OnRobotMenuOpened += SetCharacterLock;
-        UIRobot.OnUIRobotClosed += SetCharacterLock;
+        UIManager.OnRobotMenuToggled += SetCharacterLock;
     }
 
     void OnDisable()
@@ -49,8 +49,7 @@ public class InputManager : MonoBehaviour
         playerController.OnAnchored -= SetLockInputToAnchored;
         UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
         LaserPanel.OnLaserMenuOpen -= OpenCursorLock;
-        UIManager.OnRobotMenuOpened -= SetCharacterLock;
-        UIRobot.OnUIRobotClosed -= SetCharacterLock;
+        UIManager.OnRobotMenuToggled -= SetCharacterLock;
     }
 
     void Awake()
@@ -128,11 +127,15 @@ public class InputManager : MonoBehaviour
         if (isOpen)
         {
             OpenCursorLock(0);                          // 0 in bir önemi yok
+            SetLockInputToAnchored(isOpen);
         }
         else
         {
             LockCursor();
+            SetLockInputToAnchored(isOpen);
+            OnRobotMenuClosed?.Invoke();
         }
+
 
         SetPlayerInteracting(isOpen, isOpen);
     }
@@ -175,6 +178,7 @@ public class InputManager : MonoBehaviour
 
     private void SetLockInputToAnchored(bool isAnchored)
     {
+        Debug.Log("Anchored fonksiyonu çalişti");
         if (isAnchored)
         {
             movementMap.Disable();
