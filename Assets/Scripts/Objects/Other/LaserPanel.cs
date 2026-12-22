@@ -4,34 +4,32 @@ using UnityEngine;
 public class LaserPanel : BaseInteractable
 {
     // Ref
-    private LaserMachine[] laserMachines;
+    [Header("Laser Machines")]
+    [SerializeField] private LaserMachine[] laserMachines;
     private LaserMachine currentLaserMachine;
 
     // Events
     public static event Action<int> OnLaserMenuOpen;
-
-    // Variables
-    private bool isPanelOpen;
-
-    protected void Awake()
-    {
-        laserMachines = FindObjectsByType<LaserMachine>(
-        FindObjectsInactive.Include
-        );
-
-        currentLaserMachine = null;
-
-        isPanelOpen = false;
-    }
+    public static event Action OnLaserSelected;
 
     public override void InteractFunction()
     {
         OnLaserMenuOpen?.Invoke(laserMachines.Length);
-        isPanelOpen = !isPanelOpen;
     }
 
-    public void ChoiceLaser(int index)
+    public void SelectLaserMachine(int index)
     {
+        for (int i = 0; i < laserMachines.Length; i++)
+        {
+            laserMachines[i].isSelected = false;
+        }
+
         currentLaserMachine = laserMachines[index];
+
+        currentLaserMachine.isSelected = true;
+
+        OnLaserSelected?.Invoke();
+
+        currentLaserMachine.ActivateCamera();
     }
 }

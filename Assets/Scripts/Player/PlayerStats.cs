@@ -20,12 +20,12 @@ public class PlayerStats : MonoBehaviour
 
     void OnEnable()
     {
-        InputManager.OnRobotMenuClosed += SetAnchoring;
+        InputManager.OnLockingPlayer += SetAnchoring;
     }
 
     void OnDisable()
     {
-        InputManager.OnRobotMenuClosed -= SetAnchoring;
+        InputManager.OnLockingPlayer -= SetAnchoring;
     }
 
     void Awake()
@@ -40,8 +40,8 @@ public class PlayerStats : MonoBehaviour
         currentStamina = Mathf.Clamp(currentStamina, 0, maxStamina);
     }
 
-    private void SetAnchoring()
+    private void SetAnchoring(bool isAnchored)
     {
-        isAnchored = false;
+        this.isAnchored = isAnchored;
     }
 }

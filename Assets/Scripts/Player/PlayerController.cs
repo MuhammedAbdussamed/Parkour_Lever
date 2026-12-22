@@ -11,7 +11,7 @@ public class PlayerController : MonoBehaviour
     private GroundChecker groundChecker;
 
     // Events
-    public event Action<bool> OnAnchored;
+    public event Action<bool, bool> OnAnchored;
 
     // Components
     private Rigidbody rb;
@@ -28,7 +28,6 @@ public class PlayerController : MonoBehaviour
         inputManager.OnTurnEvent += ReadMouseTurnValue;
         inputManager.OnRunEvent += ShiftPressedControl;
         inputManager.OnJumpEvent += Jump;
-
         interactScript.OnInteractAnchored += SetAnchoring;
     }
 
@@ -38,7 +37,6 @@ public class PlayerController : MonoBehaviour
         inputManager.OnTurnEvent -= ReadMouseTurnValue;
         inputManager.OnRunEvent -= ShiftPressedControl;
         inputManager.OnJumpEvent -= Jump;
-
         interactScript.OnInteractAnchored -= SetAnchoring;
     }
 
@@ -85,6 +83,8 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
+        if (playerStats.isAnchored)
+            return;
 
         Vector3 lookDirection = transform.forward;
         Vector3 rightDirection = transform.right;
@@ -112,6 +112,7 @@ public class PlayerController : MonoBehaviour
     }
 
     /*---*/
+
     private void Jump()
     {
         if (groundChecker.OnGround)
@@ -119,6 +120,8 @@ public class PlayerController : MonoBehaviour
             rb.AddForce(Vector3.up * playerStats.jumpPower, ForceMode.Impulse);
         }
     }
+
+    /*---*/
 
     /*-------------- Run --------------*/
 
@@ -180,9 +183,9 @@ public class PlayerController : MonoBehaviour
 
     /*--------------- Interact ---------------*/
 
-    private void SetAnchoring()
+    private void SetAnchoring(bool isCursorLocked)
     {
-        OnAnchored?.Invoke(playerStats.isAnchored);
+        OnAnchored?.Invoke(playerStats.isAnchored, isCursorLocked);
     }
 
     #endregion

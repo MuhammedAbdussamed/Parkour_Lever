@@ -18,8 +18,7 @@ public class Keypad : BaseActivationSource
     protected Animator keypadAnimator;
 
     // Events
-    public static event Action<bool, Keypad> OnOpenKeypad;
-    public static event Action<int> OnSetInput;
+    public static event Action<Keypad, int> OnOpenKeypad; // Aç-kapa, açilacak olan keypad ve keypadin şifre uzunluğu
 
     protected void Awake()
     {
@@ -61,8 +60,7 @@ public class Keypad : BaseActivationSource
 
     private void OpenKeypad()
     {
-        OnOpenKeypad?.Invoke(!isKeypadOpen, this);
-        OnSetInput?.Invoke(password.Length);
+        OnOpenKeypad?.Invoke(this, password.ToString().Length);
         isKeypadOpen = !isKeypadOpen;
     }
 

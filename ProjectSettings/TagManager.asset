@@ -19,8 +19,8 @@ TagManager:
   - 
   - Characters
   - Interactable
-  - 
-  - 
+  - LaserCollisionLayer
+  - Obstacles
   - 
   - 
   - 

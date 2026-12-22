@@ -41,7 +41,7 @@ public class UIRobot : MonoBehaviour
     private Coroutine readingCoroutine;
 
     // Events
-    public static event Action<bool, bool> OnUIRobotClosed;     // 2. boolun bir önemi yok
+    public static event Action OnUIRobotClosed;    
     
     void OnEnable()
     {
@@ -97,11 +97,8 @@ public class UIRobot : MonoBehaviour
 
     /*-----------OpenUI-----------*/
 
-    public void ToggleDialogue(bool isOpen)
+    public void ToggleDialogue()
     {
-        if(!isOpen)
-        { return; }
-
         if (!isOpenedOnce)
         {
             currentUiIndex = 0;
@@ -235,7 +232,7 @@ public class UIRobot : MonoBehaviour
 
         EventSystem.current.SetSelectedGameObject(null);
         robotScript.SwitchAnimState(Robot.RobotState.Idle);
-        OnUIRobotClosed?.Invoke(false,false);
+        OnUIRobotClosed?.Invoke();
     }
 
     /*---*/

@@ -56,7 +56,6 @@ public class BaseActivationReceivers : BaseInteractable
     {
         if (activationSources.Count <= 0)
         {
-            Debug.Log($"{gameObject.name} objesine hiç eleman atanmadı !");
             return;
         }
 

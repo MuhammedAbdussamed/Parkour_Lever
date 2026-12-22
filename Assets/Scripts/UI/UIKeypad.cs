@@ -21,18 +21,16 @@ public class UIKeypad : MonoBehaviour
     private TMP_InputField inputField;
 
     // Events
-    public static event Action OnKeypadCloseEvent;
+    public static event Action OnKeypadClosing;
 
     void OnEnable()
     {
-        UIManager.OnUIKeypadOpened += OpenKeypadMenu;
-        Keypad.OnSetInput += SetInputLength;
+        UIManager.OnKeypadMenuOpened += OpenKeypad;
     }
 
     void OnDisable()
     {
-        UIManager.OnUIKeypadOpened -= OpenKeypadMenu;
-        Keypad.OnSetInput -= SetInputLength;
+        UIManager.OnKeypadMenuOpened -= OpenKeypad;
     }
 
     void Awake()
@@ -56,19 +54,29 @@ public class UIKeypad : MonoBehaviour
 
     /*--------KeypadMenu--------*/
 
-    private void OpenKeypadMenu(bool isKeypadOpen, Keypad keypad)
+    private void OpenKeypad(Keypad keypad,int passLength)
     {
-        if (isKeypadOpen)
-        {
-            EventSystem.current.SetSelectedGameObject(inputField.gameObject);   // Seçili nesne yaparak input alanına yazı yazabilmeyi sağlar
-            inputField.ActivateInputField();                                    // Input alanını aktif hale getirir ve yazı yazabilmeyi sağlar
-            currentKeypad = keypad;
-        }
-        else
-        { currentKeypad = null; }
+        SetInputLength(passLength);
+        EventSystem.current.SetSelectedGameObject(inputField.gameObject);   // Seçili nesne yaparak input alanına yazı yazabilmeyi sağlar
+        inputField.ActivateInputField();                                    // Input alanını aktif hale getirir ve yazı yazabilmeyi sağlar
+        currentKeypad = keypad;
     }
 
     /*---*/
+
+    public void CloseKeypadHandle()
+    {
+        OnKeypadClosing?.Invoke();
+    }
+
+    /*---*/
+
+    public void CloseKeypad()
+    {
+        StartCoroutine(CloseKeypadRituel());
+    }
+
+    /**/
 
     IEnumerator CloseKeypadRituel()
     {
@@ -78,7 +86,7 @@ public class UIKeypad : MonoBehaviour
 
         yield return new WaitForSeconds(1f);                // Animasyon devreye girdikten sonra 1 saniye bekle ve keypadi öyle kapat ki oyuncu ne olduğunu görsün
 
-        OnKeypadCloseEvent?.Invoke();
+        OnKeypadClosing?.Invoke();
     }
 
     /*---------Password--------*/

@@ -13,7 +13,7 @@ public class Interact : MonoBehaviour
 
     // Events
     public event Action<bool> InteractTextEvent;
-    public event Action OnInteractAnchored;
+    public event Action<bool> OnInteractAnchored;
 
     // Variables
     private Collider interactingObject;
@@ -24,14 +24,14 @@ public class Interact : MonoBehaviour
     {
         InputManager.OnInteractionEvent += TakeObjectScript;
         InputManager.OnTurnObjectEvent += TurnBool;
-        UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
+        UIKeypad.OnKeypadClosing += SetCharacterDefaultState;
     }
 
     void OnDisable()
     {
         InputManager.OnInteractionEvent -= TakeObjectScript;
         InputManager.OnTurnObjectEvent -= TurnBool;
-        UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
+        UIKeypad.OnKeypadClosing -= SetCharacterDefaultState;
     }
 
     void Awake()
@@ -161,7 +161,7 @@ public class Interact : MonoBehaviour
     private void OnAnchoredFunctions()
     {
         playerStats.isAnchored = !playerStats.isAnchored;
-        OnInteractAnchored?.Invoke();
+        OnInteractAnchored?.Invoke(!playerStats.isAnchored);
     }
 
     /*---*/

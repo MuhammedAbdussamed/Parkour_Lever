@@ -60,7 +60,7 @@ public class BaseWeights : BaseInteractable
 
     /*-----------------------------------*/
 
-    private void CatchMousePosition()               // Etkileşime girilen objenin ( Ağırlığın ) mouseu takip etmesini sağlar.
+    private void CatchMousePosition()                           // Etkileşime girilen objenin ( Ağırlığın ) mouseu takip etmesini sağlar.
     {
         if (!isHolding) return;
 

@@ -1,11 +1,5 @@
 using System;
-using System.Collections;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
-using UnityEngine.UIElements;
-using static UnityEngine.Rendering.DebugUI;
 
 public class UIManager : MonoBehaviour
 {
@@ -20,27 +14,40 @@ public class UIManager : MonoBehaviour
     private Animator uiAnim;
     private AudioSource uiSounds;
 
-    // Events
-    public static event Action<bool, Keypad> OnUIKeypadOpened;
-    public static event Action<int> OnUILaserOpened;
-    public static event Action<bool> OnRobotMenuToggled;
+    // Menu Opening Events
+    public static event Action<Keypad, int> OnKeypadMenuOpened;
+    public static event Action<int> OnLaserMenuOpened;
+    public static event Action OnRobotMenuToggled;
+
+    // Other Events
+    public static event Action<bool,bool> OnMenusToggled;
 
     void OnEnable()
     {
-        Keypad.OnOpenKeypad += OpenUIKeypad;
-        UIKeypad.OnKeypadCloseEvent += CloseUIKeypad;
-        LaserPanel.OnLaserMenuOpen += OpenUILaser;
-        Robot.OnRobotInteracted += ToggleRobotMenu;
-        UIRobot.OnUIRobotClosed += ToggleRobotMenu;
+        Keypad.OnOpenKeypad += OpenKeypadMenu;
+        UIKeypad.OnKeypadClosing += CloseKeypadMenu;
+
+        LaserPanel.OnLaserMenuOpen += OpenLaserPanelMenu;
+        LaserPanel.OnLaserSelected += OpenLaserPOV;
+
+        Robot.OnRobotInteracted += OpenRobotMenu;
+        UIRobot.OnUIRobotClosed += CloseRobotMenu;
+
+        InputManager.OnCloseLaserPOV += CloseLaserPOV;
     }
 
     void OnDisable()
     {
-        Keypad.OnOpenKeypad -= OpenUIKeypad;
-        UIKeypad.OnKeypadCloseEvent -= CloseUIKeypad;
-        LaserPanel.OnLaserMenuOpen -= OpenUILaser;
-        Robot.OnRobotInteracted -= ToggleRobotMenu;
-        UIRobot.OnUIRobotClosed -= ToggleRobotMenu;
+        Keypad.OnOpenKeypad -= OpenKeypadMenu;
+        UIKeypad.OnKeypadClosing -= CloseKeypadMenu;
+
+        LaserPanel.OnLaserMenuOpen -= OpenLaserPanelMenu;
+        LaserPanel.OnLaserSelected -= OpenLaserPOV;
+
+        Robot.OnRobotInteracted -= OpenRobotMenu;
+        UIRobot.OnUIRobotClosed -= CloseRobotMenu;
+
+        InputManager.OnCloseLaserPOV += CloseLaserPOV;
     }
 
     private void Awake()
@@ -53,45 +60,84 @@ public class UIManager : MonoBehaviour
 
     /*-------------RobotMenu-------------*/
 
-    private void ToggleRobotMenu(bool isOpen, bool isTalkedOnce)
+    private void OpenRobotMenu()  // Robot NPCnin konuşma menüsünü açar ve kapatir
     {
-        robotMenu.gameObject.SetActive(isOpen);
+        robotMenu.gameObject.SetActive(true);
 
-        OnRobotMenuToggled?.Invoke(isOpen);
+        OnRobotMenuToggled?.Invoke();
 
-        SetPlayerUI(!isOpen);
+        OnMenusToggled?.Invoke(true, false);          // true menünün açildiğini gösterir ve karakteri kitler
+
+        SetPlayerUI(false);
+    }
+
+    /*---*/
+
+    public void CloseRobotMenu()
+    {
+        robotMenu.gameObject.SetActive(false);
+
+        OnMenusToggled?.Invoke(false, true);
+
+        SetPlayerUI(true);
     }
 
     /*-------------LaserMenu-------------*/
 
-    private void OpenUILaser(int buttonNumber)
+    private void OpenLaserPanelMenu(int buttonNumber)        // Laser paneli menüsünü açar
     {
         laserMenu.gameObject.SetActive(true);
-        OnUILaserOpened?.Invoke(buttonNumber);
+
+        OnLaserMenuOpened?.Invoke(buttonNumber);
+
+        OnMenusToggled?.Invoke(true, false);
     }
 
     /*---*/
 
-    public void CloseUILaser()
+    public void CloseLaserPanelMenu()
     {
         laserMenu.gameObject.SetActive(false);
-    }
 
-    /*----------OnKeypadFunct-----------*/
-
-    private void OpenUIKeypad(bool isOpen, Keypad keypad)
-    {
-        SetPlayerUI(false);
-        keypadMenu.gameObject.SetActive(true);
-
-        OnUIKeypadOpened?.Invoke(isOpen, keypad);
+        OnMenusToggled?.Invoke(false, true);
     }
 
     /*---*/
 
-    private void CloseUIKeypad()
+    private void OpenLaserPOV()
+    {
+        laserMenu.gameObject.SetActive(false);
+
+        OnMenusToggled?.Invoke(true, true);
+
+        SetPlayerUI(false);
+    }
+
+    /*---*/
+
+    private void CloseLaserPOV()
+    {
+        OnMenusToggled?.Invoke(true, false);        // Karakter sabit mi? Mouse kilitli mi ?
+
+        laserMenu.gameObject.SetActive(true);
+    }
+
+    /*----------KeypadMenu-----------*/
+
+    private void OpenKeypadMenu(Keypad keypad, int passLength)    // Keypad menüsünü ayarlar
+    {
+        SetPlayerUI(true);
+        keypadMenu.gameObject.SetActive(true);
+        OnKeypadMenuOpened?.Invoke(keypad, passLength);           // Menüyü bu parametrelerle aç
+        OnMenusToggled?.Invoke(true, false);                                               
+    }
+
+    /*---*/
+
+    private void CloseKeypadMenu()
     {
         keypadMenu.gameObject.SetActive(false);
+        OnMenusToggled?.Invoke(false, true);
         SetPlayerUI(true);
     }
 

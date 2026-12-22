@@ -24,64 +24,70 @@ public class InputManager : MonoBehaviour
     private InputAction interact;
     private InputAction run;
     private InputAction turnObject;
+    private InputAction turnLaserMachine;
+    private InputAction toggleLaser;
+    private InputAction closeLaserPOV;
 
     // Events
+    public static event Action<bool> OnTurnObjectEvent;
+    public static event Action OnCloseLaserPOV;
+
+    // Laser Machine Events
+    public static event Action<Vector2> OnLaserMachineTurned;
+    public static event Action OnToggleLaser;
+
+    // Player Event
     public event Action<Vector2> OnMoveEvent;   // Public event kapsülleme örneğidir
     public event Action<Vector2> OnTurnEvent;   // Diğer scriptler Invoke edemez
     public event Action<bool> OnRunEvent;
-    public event Action OnJumpEvent;
-    public static event Action<bool> OnTurnObjectEvent;
+    public static event Action<bool> OnLockingPlayer;
     public static event Action OnInteractionEvent;
-    public static event Action OnRobotMenuClosed;
+    public event Action OnJumpEvent;
 
     void OnEnable()
     {
-        AssignInputToEvents(true);
-        playerController.OnAnchored += SetLockInputToAnchored;
-        UIKeypad.OnKeypadCloseEvent += SetCharacterDefaultState;
-        LaserPanel.OnLaserMenuOpen += OpenCursorLock;
-        UIManager.OnRobotMenuToggled += SetCharacterLock;
+        SubscribeToInputEvents();
+        playerController.OnAnchored += AnchorPlayer;
+        UIManager.OnMenusToggled += AnchorPlayer;                    // Herhangi bir menü açildiğinda karakteri kilitle ( hem mouse, hem klavye )
     }
 
     void OnDisable()
     {
-        AssignInputToEvents(false);
-        playerController.OnAnchored -= SetLockInputToAnchored;
-        UIKeypad.OnKeypadCloseEvent -= SetCharacterDefaultState;
-        LaserPanel.OnLaserMenuOpen -= OpenCursorLock;
-        UIManager.OnRobotMenuToggled -= SetCharacterLock;
+        UnsubscribeFromInputEvents();
+        playerController.OnAnchored -= AnchorPlayer;
+        UIManager.OnMenusToggled -= AnchorPlayer;
     }
 
     void Awake()
     {
-        AssignInputs();
+        AssignInputActions();
         inputs.Disable();
     }
 
     void Start()
     {
-        Invoke("EnableInputs", enableInputDelay);
+        Invoke("EnableInputActions", enableInputDelay);
     }
 
     #region --- Input Functions ---
 
     /*---------- Movement ----------*/
 
-    private void OnMovePerformed(InputAction.CallbackContext context)
+    private void HandleMovePerformed(InputAction.CallbackContext context)
     {
         OnMoveEvent?.Invoke(context.ReadValue<Vector2>());
     }
 
     /*---*/
 
-    private void OnMoveCanceled(InputAction.CallbackContext context)
+    private void HandleMoveCanceled(InputAction.CallbackContext context)
     {
         OnMoveEvent?.Invoke(Vector2.zero);
     }
 
     /*------------ Run --------------*/
 
-    private void Run(InputAction.CallbackContext context)
+    private void StartRunning(InputAction.CallbackContext context)
     {
         OnRunEvent?.Invoke(true);
     }
@@ -102,17 +108,17 @@ public class InputManager : MonoBehaviour
 
     /*---*/
 
-    private void OpenCursorLock(int num)            // Laser panelinde ki event için int değeri almak zorunda ama kullanmiyor
+    private void SetCursorState(bool isLocked)
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        Cursor.lockState = isLocked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !isLocked;
     }
 
     /*---*/
 
-    private void SetPlayerInteracting(bool isOpen, bool nothing)   // 2. boolun önemi yok
+    private void SetPlayerInteractionState(bool isUIOpen)
     {
-        if (isOpen)
+        if (isUIOpen)
         {
             interact.Disable();
         }
@@ -122,149 +128,170 @@ public class InputManager : MonoBehaviour
         }
     }
 
-    private void SetCharacterLock(bool isOpen)                  
-    {
-        if (isOpen)
-        {
-            OpenCursorLock(0);                          // 0 in bir önemi yok
-            SetLockInputToAnchored(isOpen);
-        }
-        else
-        {
-            LockCursor();
-            SetLockInputToAnchored(isOpen);
-            OnRobotMenuClosed?.Invoke();
-        }
-
-
-        SetPlayerInteracting(isOpen, isOpen);
-    }
-
     /*---*/
 
-    public void LockCursor()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
-
-    /*---*/
-
-    private void StopTurning(InputAction.CallbackContext context)
+    private void StopCharacterTurning(InputAction.CallbackContext context)
     {
         OnTurnEvent?.Invoke(Vector2.zero);
     }
 
+    /*---*/
+
+    private void RotateLaserMachine(InputAction.CallbackContext context)
+    {
+        OnLaserMachineTurned?.Invoke(context.ReadValue<Vector2>());
+    }
+
+    private void StopRotatingLaserMachine(InputAction.CallbackContext context)
+    {
+        OnLaserMachineTurned?.Invoke(Vector2.zero);
+    }
+
     /*--------- Interaction ---------*/
 
-    private void CheckInteractions(InputAction.CallbackContext context)
+    private void AnchorPlayer(bool isAnchored,bool isCursorLocked)
+    {
+        // Movement
+        if (isAnchored)
+            movementMap.Disable();
+        else
+            movementMap.Enable();
+
+        // Cursor
+        SetCursorState(isCursorLocked);
+
+        // Interaction
+        SetPlayerInteractionState(isAnchored);
+
+        OnLockingPlayer?.Invoke(isAnchored);
+    }
+
+    /*---*/
+
+    private void ToggleLaserState(InputAction.CallbackContext context)
+    {
+        OnToggleLaser?.Invoke();
+    }
+
+    /*---*/
+
+    private void CloseLaserPOV(InputAction.CallbackContext context)
+    {
+        OnCloseLaserPOV?.Invoke();
+    }
+
+    /*---*/
+
+    private void CheckForInteractions(InputAction.CallbackContext context)
     {
         OnInteractionEvent?.Invoke();
     }
 
     /*---*/
 
-    private void TurnObject(InputAction.CallbackContext context)
+    private void RotateObject(InputAction.CallbackContext context)
     {
         OnTurnObjectEvent?.Invoke(true);
     }
 
-    private void StopTurnObject(InputAction.CallbackContext context)
+    /*---*/
+
+    private void StopRotatingObject(InputAction.CallbackContext context)
     {
         OnTurnObjectEvent?.Invoke(false);
     }
 
     /*---*/
 
-    private void SetLockInputToAnchored(bool isAnchored)
-    {
-        Debug.Log("Anchored fonksiyonu çalişti");
-        if (isAnchored)
-        {
-            movementMap.Disable();
-        }
-        else 
-        {
-            movementMap.Enable();
-        }
-    }
-
-    /*---*/
-
-    private void SetCharacterDefaultState()
+    private void ResetCharacterState()
     {
         movementMap.Enable();
-        OpenCursorLock(3);                          // 3 ün bir önemi yok
+        SetCursorState(true);                          
     }
 
     /*------------ Jump --------------*/
 
-    private void OnJumpInput(InputAction.CallbackContext context)
+    private void HandleJumpInput(InputAction.CallbackContext context)
     {
         OnJumpEvent?.Invoke();
     }
 
     /*---------- Assigns ------------*/
 
-    private void AssignInputs()
+    private void AssignInputActions()
     {
         movementMap = inputs.FindActionMap("Movement");
         move = movementMap.FindAction("Move");
         turn = movementMap.FindAction("Turn");
         jump = movementMap.FindAction("Jump");
         run = movementMap.FindAction("Run");
-
+        
         interactionMap = inputs.FindActionMap("Interaction");
         interact = interactionMap.FindAction("Interaction");
         turnObject = interactionMap.FindAction("TurnObject");
+        turnLaserMachine = interactionMap.FindAction("TurnLaserMachine");
+        toggleLaser = interactionMap.FindAction("ToggleLaser");
+        closeLaserPOV = interactionMap.FindAction("CloseLaserPOV");
     }
 
     /*---*/
 
-    private void AssignInputToEvents(bool assign)
+    private void SubscribeToInputEvents()
     {
-        if (assign)
-        {
-            move.performed += OnMovePerformed;
-            move.canceled += OnMoveCanceled;
+        move.performed += HandleMovePerformed;
+        move.canceled += HandleMoveCanceled;
 
-            turn.performed += ReadMouseInput;
-            turn.canceled += StopTurning;
+        turn.performed += ReadMouseInput;
+        turn.canceled += StopCharacterTurning;
 
-            interact.performed += CheckInteractions;
+        interact.performed += CheckForInteractions;
 
-            run.performed += Run;
-            run.canceled += StopRunning;
+        run.performed += StartRunning;
+        run.canceled += StopRunning;
 
-            jump.performed += OnJumpInput;
+        jump.performed += HandleJumpInput;
 
-            turnObject.started += TurnObject;
-            turnObject.canceled += StopTurnObject;
-        }
+        turnObject.started += RotateObject;
+        turnObject.canceled += StopRotatingObject;
 
-        else
-        {
-            move.performed -= OnMovePerformed;
-            move.canceled -= OnMoveCanceled;
+        turnLaserMachine.performed += RotateLaserMachine;
+        turnLaserMachine.canceled += StopRotatingLaserMachine;
 
-            turn.performed -= ReadMouseInput;
-            turn.canceled -= StopTurning;
+        toggleLaser.started += ToggleLaserState;
 
-            interact.performed -= CheckInteractions;
-
-            run.performed -= Run;
-            run.canceled -= StopRunning;
-
-            jump.performed -= OnJumpInput;
-
-            turnObject.performed -= TurnObject;
-            turnObject.canceled -= StopTurnObject;
-        }
+        closeLaserPOV.started += CloseLaserPOV;
     }
 
     /*---*/
 
-    private void EnableInputs()
+    private void UnsubscribeFromInputEvents()
+    {
+        move.performed -= HandleMovePerformed;
+        move.canceled -= HandleMoveCanceled;
+
+        turn.performed -= ReadMouseInput;
+        turn.canceled -= StopCharacterTurning;
+
+        interact.performed -= CheckForInteractions;
+
+        run.performed -= StartRunning;
+        run.canceled -= StopRunning;
+
+        jump.performed -= HandleJumpInput;
+
+        turnObject.started -= RotateObject;
+        turnObject.canceled -= StopRotatingObject;
+
+        turnLaserMachine.performed -= RotateLaserMachine;
+        turnLaserMachine.canceled -= StopRotatingLaserMachine;
+
+        toggleLaser.started -= ToggleLaserState;
+        closeLaserPOV.started -= CloseLaserPOV;
+    }
+
+    /*---*/
+
+    private void EnableInputActions()
     {
         inputs.Enable();
     }

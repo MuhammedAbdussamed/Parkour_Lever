@@ -8,11 +8,10 @@ public class Robot : BaseInteractable
 
     // Variables
     private RobotState robotState;
-    private bool isInteracting;
     private bool isTalkedOnce;
 
     // Events
-    public static event Action<bool,bool> OnRobotInteracted;
+    public static event Action OnRobotInteracted;
 
     void Awake()
     {
@@ -23,9 +22,7 @@ public class Robot : BaseInteractable
 
     public override void InteractFunction()
     {
-        isInteracting = !isInteracting;
-
-        OnRobotInteracted?.Invoke(isInteracting, isTalkedOnce);
+        OnRobotInteracted?.Invoke();
     }
 
     public void SwitchAnimState(RobotState robotState)
