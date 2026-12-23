@@ -267,9 +267,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurnObject
   isObjTurnable: 1
+  isTurningForever: 0
   turnAxis: 0
-  objectTurnAngle: 90
-  objectTurnSpeed: 45
+  objectTurnSpeed: 70
 --- !u!1 &7044361654727894995
 GameObject:
   m_ObjectHideFlags: 0

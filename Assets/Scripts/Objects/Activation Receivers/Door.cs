@@ -10,10 +10,12 @@ public class Door : BaseActivationReceivers
 
     [Header("Door Stats")]
     [SerializeField] private float slideDistance;
+    [SerializeField] private bool isOtomatic;
     private float openingSpeed;
 
     // Variables
     private Vector3[] defaultPartPositions;
+    private bool isPlayerNearby;
 
     void Awake()
     {
@@ -24,12 +26,45 @@ public class Door : BaseActivationReceivers
         AssignDoorPartsPos();
     }
 
+    void OnTriggerEnter(Collider col)
+    {
+        if (col.CompareTag("Player"))
+        {
+            isPlayerNearby = true;
+        }
+    }
+
+    void OnTriggerExit(Collider col)
+    {
+        if (col.CompareTag("Player"))
+        {
+            isPlayerNearby = false;
+        }
+    }
+
     void Update()
     {
-        ActivateFunction();
+        if (!isOtomatic)
+        {
+            ActivateFunction();
+        }
+
+        if (isPlayerNearby && isOtomatic)
+        {
+            SlideLeftRight(true);
+        }
+        else if (!isPlayerNearby && isOtomatic)
+        {
+            SlideLeftRight(false);
+        }
+
     }
 
     #region ----- Functions -----
+
+    
+
+    /*---------------------------------------------*/
 
     protected override void ActivateFunction()
     {
@@ -45,7 +80,7 @@ public class Door : BaseActivationReceivers
             Vector3 targetPosition = defaultPartPositions[i];
 
             if (isOpened)
-                targetPosition.z += (i == 0 ? slideDistance : -slideDistance);
+                targetPosition.x += (i == 0 ? slideDistance : -slideDistance);
 
             doorParts[i].localPosition = Vector3.MoveTowards(
                 doorParts[i].localPosition,

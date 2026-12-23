@@ -363,6 +363,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Level_Door
   activationSources:
   - {fileID: 0}
+  - {fileID: 0}
   isActive: 0
   doorParts:
   - {fileID: 4763561281781661628}

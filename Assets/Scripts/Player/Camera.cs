@@ -7,7 +7,6 @@ public class Camera : MonoBehaviour
     [SerializeField] private InputManager inputManager;
     
     // Variables
-    private float turnDirection;
     private float xRotation;
     private Vector2 mouseTurnValue;
     public static Vector3 cameraPosition;

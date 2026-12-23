@@ -84,7 +84,7 @@ public class Interact : MonoBehaviour
 
     private void TurnInteractingObject(bool isRPressed)
     {
-        if (!isRPressed) { return; }
+        if (!isRPressed || interactingObject == null) { return; }
 
         if (interactingObject.TryGetComponent<TurnObject>(out var turningScript))
         {

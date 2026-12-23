@@ -3,8 +3,17 @@ using UnityEngine;
 public class TurnObject : MonoBehaviour
 {
     [SerializeField] private bool isObjTurnable;
+    [SerializeField] private bool isTurningForever;
     [SerializeField] private TurnAxis turnAxis;
     [SerializeField] private float objectTurnSpeed;
+
+    void Update()
+    {
+        if (isTurningForever)
+        {
+            TurnTheObject();
+        }
+    }
 
     public void TurnTheObject()
     {

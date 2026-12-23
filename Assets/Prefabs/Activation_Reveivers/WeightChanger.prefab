@@ -93,8 +93,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 003262c2a21ccfc4aa8c3785c612906d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeigthChanger
-  activationSources:
-  - {fileID: 0}
+  activationSources: []
   isActive: 0
   massText: {fileID: 824917283093598465}
   massAddingValue: 15
