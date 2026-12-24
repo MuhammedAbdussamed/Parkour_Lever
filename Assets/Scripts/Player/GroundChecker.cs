@@ -5,7 +5,7 @@ public class GroundChecker : MonoBehaviour
     [Header("Raycast Ignoring Layers")]
     [SerializeField] private LayerMask raycastIgnLayers;
     [SerializeField] private float raycastDistance;
-    private bool onGround;
+    public bool onGround;
     public bool OnGround => onGround;
 
     void FixedUpdate()

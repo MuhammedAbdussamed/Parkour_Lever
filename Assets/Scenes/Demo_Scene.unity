@@ -2250,6 +2250,7 @@ MonoBehaviour:
   isActive: 0
   doorParts: []
   slideDistance: 0
+  isOtomatic: 0
 --- !u!1 &545017402
 GameObject:
   m_ObjectHideFlags: 0
