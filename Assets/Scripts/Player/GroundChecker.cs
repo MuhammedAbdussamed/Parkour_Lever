@@ -1,39 +1,81 @@
+using System;
 using UnityEngine;
 
 public class GroundChecker : MonoBehaviour
 {
-    [Header("Raycast Ignoring Layers")]
+    [Header("Raycast Settings")]
     [SerializeField] private LayerMask raycastIgnLayers;
-    [SerializeField] private float raycastDistance;
-    public bool onGround;
-    public bool OnGround => onGround;
+    [SerializeField] private float raycastDistance = 1f;
 
-    void FixedUpdate()
+    public bool OnGround { get; private set; }
+
+    public FloorType CurrentFloorType { get; private set; } = FloorType.Unknown;
+
+    public event Action<FloorType> OnFloorTypeChanged;
+
+    private void FixedUpdate()
     {
         GroundCheck();
     }
-        
+
     private void GroundCheck()
     {
         RaycastHit hit;
 
-        if (Physics.Raycast(transform.position, -transform.up, out hit, raycastDistance, ~raycastIgnLayers))
+        if (Physics.Raycast(
+            transform.position,
+            -transform.up,
+            out hit,
+            raycastDistance,
+            ~raycastIgnLayers))
         {
-            onGround = true;
+            OnGround = true;
+
             Debug.DrawLine(
                 transform.position,
                 transform.position - transform.up * raycastDistance,
-                Color.green
-            );
+                Color.green);
+
+            CheckFloorTag(hit.collider);
         }
         else
         {
-            onGround = false;
+            OnGround = false;
+
             Debug.DrawLine(
                 transform.position,
                 transform.position - transform.up * raycastDistance,
-                Color.red
-            );
+                Color.red);
+
+            SetFloorType(FloorType.Default);
         }
+    }
+
+    private void CheckFloorTag(Collider col)
+    {
+        if (col.CompareTag("MetalFloor"))
+        {
+            SetFloorType(FloorType.Metal);
+        }
+        else
+        {
+            SetFloorType(FloorType.Default);
+        }
+    }
+
+    private void SetFloorType(FloorType newFloorType)
+    {
+        if (CurrentFloorType == newFloorType)
+            return;
+
+        CurrentFloorType = newFloorType;
+        OnFloorTypeChanged?.Invoke(CurrentFloorType);
+    }
+
+    public enum FloorType
+    {
+        Unknown,
+        Default,
+        Metal
     }
 }

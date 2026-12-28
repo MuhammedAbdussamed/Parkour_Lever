@@ -8,6 +8,7 @@ TagManager:
   - Anchored
   - KeypadCanvas
   - LaserMachine
+  - MetalFloor
   layers:
   - Default
   - TransparentFX

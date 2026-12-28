@@ -9,7 +9,7 @@ public class Keypad : BaseActivationSource
     private bool isKeypadOpen;
 
     [Header("Puzzle Showers")]
-    [SerializeField] private PuzzleShower puzzleShowers;
+    [SerializeField] private PuzzleShower puzzleShower;
 
     // Childs 
     private GameObject activateLight;
@@ -28,7 +28,10 @@ public class Keypad : BaseActivationSource
 
     protected void Start()
     {
-        PuzzleAnswerToPassword();
+        if (puzzleShower != null)
+        {
+            PuzzleAnswerToPassword();
+        }
     }
 
     #region ----- Functions -----
@@ -46,7 +49,7 @@ public class Keypad : BaseActivationSource
 
     private void PuzzleAnswerToPassword()
     {
-        password = puzzleShowers.currentPuzzle.answer;
+        password = puzzleShower.currentPuzzle.answer;
     }
 
     /*---------Interact Function--------*/
