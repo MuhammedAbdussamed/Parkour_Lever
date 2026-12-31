@@ -49,6 +49,7 @@ public class InputManager : MonoBehaviour
         SubscribeToInputEvents();
         playerController.OnAnchored += AnchorPlayer;
         UIManager.OnMenusToggled += AnchorPlayer;                    // Herhangi bir menü açildiğinda karakteri kilitle ( hem mouse, hem klavye )
+        Teleporter.OnTeleporting += AnchorPlayer;
     }
 
     void OnDisable()
@@ -56,6 +57,7 @@ public class InputManager : MonoBehaviour
         UnsubscribeFromInputEvents();
         playerController.OnAnchored -= AnchorPlayer;
         UIManager.OnMenusToggled -= AnchorPlayer;
+        Teleporter.OnTeleporting -= AnchorPlayer;
     }
 
     void Awake()

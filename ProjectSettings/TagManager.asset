@@ -9,6 +9,7 @@ TagManager:
   - KeypadCanvas
   - LaserMachine
   - MetalFloor
+  - PlayerCamera
   layers:
   - Default
   - TransparentFX

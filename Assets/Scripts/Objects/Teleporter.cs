@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class Teleporter : BaseInteractable
 {
@@ -9,43 +11,116 @@ public class Teleporter : BaseInteractable
     [Header("Lights Material")]
     [SerializeField] private Material turnOnLightMaterial;
 
+    [Header("Teleport Effect")]
+    [SerializeField] private VisualEffect teleportEffect;
+
+    [Header("Teleport Point")]
+    [SerializeField] private Transform teleportPoint;
+
+    // Childs
+    private Transform teleporterPlate;
+
     // PLayer Transform Point
     private Transform playerTransformPoint;
 
     // Player Ref
-    private Transform playerTransform;
+    [SerializeField] private Transform playerTransform;
+    private Transform playerCamera;
+
+    // Events
+    public static event Action<bool,bool> OnTeleporting;
+    public static event Action<Teleporter> OnScreenBorderChanged;
+
+    void OnEnable()
+    {
+        ScenePassUI.OnTeleportCompleted += TeleportPlayer;
+    }
+
+    void OnDisable()
+    {
+        ScenePassUI.OnTeleportCompleted -= TeleportPlayer;
+    }
 
     void Awake()
     {
+        // Player References
         playerTransform = GameObject.FindWithTag("Player").transform;
+        playerCamera = GameObject.FindWithTag("PlayerCamera").transform;
+
+        // Childs
         playerTransformPoint = transform.Find("PlayerPosition");
+        teleporterPlate = transform.Find("TeleporterPlate");
     }
 
     #region ----- Functions -----
 
-    public override void InteractFunction()
+    IEnumerator PlayTeleportRituel()
     {
+        RotateTeleporterPlate();
+
+        OnTeleporting?.Invoke(true, true);
+        OnScreenBorderChanged?.Invoke(this);
+
         StartCoroutine(EnableEmission());
-        StartCoroutine(SetCharacterPos());
-    }
 
-    /*---------------------------------------*/
-
-    private IEnumerator SetCharacterPos()
-    {
-        yield return new WaitForSeconds(3);
-
-        playerTransform.position = playerTransformPoint.position;
-        playerTransform.rotation = playerTransformPoint.rotation;
-    }
-
-    /*---------------------------------------*/
-    
-    private IEnumerator EnableEmission()
-    {
+        yield return new WaitForSeconds(2.5f);
 
         SetCharacterPos();
 
+        yield return new WaitForSeconds(1);
+
+        OpenTeleportEffect();
+    }
+
+    /*---------------------------------------*/
+
+    private void RotateTeleporterPlate()
+    {
+        TurnObject plateTurningScp = teleporterPlate.GetComponent<TurnObject>();
+        plateTurningScp.enabled = true;
+    }
+
+    /*---------------------------------------*/
+
+    public override void InteractFunction()
+    {
+        StartCoroutine(PlayTeleportRituel());
+    }
+
+    /*---------------------------------------*/
+
+    private void TeleportPlayer(Teleporter currentTeleport)
+    {
+        if(currentTeleport == this)
+        {
+            playerTransform.position = teleportPoint.position;
+        }
+
+        StartCoroutine(SetCharacterClamp(false, true, 2f));
+    }
+
+    IEnumerator SetCharacterClamp(bool isMovementLocked, bool isCursorLocked, float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime);
+        OnTeleporting?.Invoke(isMovementLocked, isCursorLocked);
+    }
+
+    /*---------------------------------------*/
+
+    private void SetCharacterPos()
+    {
+        Rigidbody playerRb = playerTransform.GetComponent<Rigidbody>();
+
+        playerRb.position = playerTransformPoint.position;
+        playerRb.rotation = playerTransformPoint.rotation;
+
+        playerCamera.rotation = playerTransformPoint.rotation;
+    }
+
+    /*---------------------------------------*/
+
+    private IEnumerator EnableEmission()
+    {
         float duration = 2f;
         float elapsedTime = 0f;
 
@@ -74,6 +149,11 @@ public class Teleporter : BaseInteractable
         {
             material.SetColor("_EmissionColor", Color.cyan * 4f);
         }
+    }
+
+    private void OpenTeleportEffect()
+    {
+        teleportEffect.gameObject.SetActive(true);
     }
     #endregion
 }
